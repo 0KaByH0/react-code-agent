@@ -1,0 +1,1729 @@
+{
+  "model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "dataset": "evals/dataset.jsonl",
+  "judge_cost_usd": 0.006822700000000001,
+  "summary": {
+    "n": 40,
+    "errors": 0,
+    "facts": 0.6952380952380952,
+    "sources": 0.7285714285714285,
+    "bad_refs": 2,
+    "refusal": 1.0,
+    "cost_avg": 0.0032727925,
+    "cost_total": 0.1309117,
+    "p50": 15.361421833003988,
+    "p95": 27.64428554198821,
+    "steps_avg": 5.475
+  },
+  "cases": [
+    {
+      "id": "code-001",
+      "category": "code",
+      "question": "В якій функції React викликає cleanup-функції ефектів (useEffect) при unmount і в якому файлі вона лежить?",
+      "answer": "Cleanup-функції `useEffect` при unmount викликає `commitHookEffectListUnmount` у файлі [`ReactFiberCommitEffects.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitEffects.js#L248-L280). Для пасивних ефектів її викликає обгортка `commitHookPassiveUnmountEffects` у тому самому файлі.",
+      "stopped": "answer",
+      "steps": 3,
+      "tool_calls": [
+        "git_grep({'pattern': 'commitHookEffectListUnmount|HookPassive.*Unmount', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitEffects.js', 'start': 238, 'end': 340})"
+      ],
+      "input_tokens": 4007,
+      "output_tokens": 187,
+      "cost_usd": 0.0004942000000000001,
+      "latency_s": 6.019272207995527,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Cleanup ефектів викликає функція commitHookEffectListUnmount",
+          "verdict": "yes",
+          "reason": "The answer states that commitHookEffectListUnmount invokes useEffect cleanup functions on unmount."
+        },
+        {
+          "fact": "Функція визначена у packages/react-reconciler/src/ReactFiberCommitEffects.js",
+          "verdict": "yes",
+          "reason": "It identifies ReactFiberCommitEffects.js and provides its path under packages/react-reconciler/src."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-002",
+      "category": "code",
+      "question": "Де реалізовано useDeferredValue і як розділена логіка для першого рендеру та оновлень?",
+      "answer": "`useDeferredValue` **реалізовано переважно в `packages/react-reconciler/src/ReactFiberHooks.js`**. Публічний хук у `packages/react/src/ReactHooks.js` лише отримує поточний dispatcher і передає йому аргументи ([ReactHooks.js, рядки 178–180](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react/src/ReactHooks.js#L178-L180)).\n\nЛогіка розділена так:\n\n- **Перший рендер:** `mountDeferredValue` викликає `mountDeferredValueImpl`. Якщо задано `initialValue`, воно відрізняється від `value` і рендер не є deferred-рендером, React повертає початкове значення та планує відкладений рендер для переходу до `value`. Інакше одразу зберігає й повертає `value` ([ReactFiberHooks.js, рядки 2978–2981](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2978-L2981), [рядки 3028–3059](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3028-L3059)).\n- **Оновлення:** `updateDeferredValue` читає попередній стан (`value`, `isInitial`) і передає його в `updateDeferredValueImpl` ([ReactFiberHooks.js, рядки 2983–2994](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2983-L2994)). Якщо нове значення відрізняється, термінове оновлення зберігає попереднє значення й планує deferred-рендер; нетермінове приймає нове відразу ([рядки 3115–3141](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3115-L3141)).\n- Dispatcher вибирає відповідно `mountDeferredValue`, `updateDeferredValue` або `rerenderDeferredValue` ([ReactFiberHooks.js, рядки 3959–3980](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3959-L3980), [рядки 3987–4013](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3987-L4013), [рядки 4015–4031](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L4015-L4031)).",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': 'function mountDeferredValue|function updateDeferredValue|useDeferredValue', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'useDeferredValue', 'path_glob': 'packages/react/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2955, 'end': 3115})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3113, 'end': 3175})",
+        "read_file({'path': 'packages/react/src/ReactHooks.js', 'start': 166, 'end': 184})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3958, 'end': 4038})"
+      ],
+      "input_tokens": 27728,
+      "output_tokens": 1062,
+      "cost_usd": 0.0033038,
+      "latency_s": 15.154431957998895,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Реалізація знаходиться у packages/react-reconciler/src/ReactFiberHooks.js",
+          "verdict": "yes",
+          "reason": "The answer says the implementation is primarily in `packages/react-reconciler/src/ReactFiberHooks.js`."
+        },
+        {
+          "fact": "Для першого рендеру (mount) використовується mountDeferredValueImpl",
+          "verdict": "yes",
+          "reason": "It says the first-render path `mountDeferredValue` calls `mountDeferredValueImpl`."
+        },
+        {
+          "fact": "Для оновлень (update) використовується updateDeferredValueImpl",
+          "verdict": "yes",
+          "reason": "It says the update path passes state to `updateDeferredValueImpl`."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-003",
+      "category": "code",
+      "question": "Як React порівнює масив залежностей useEffect/useMemo між рендерами і де це в коді?",
+      "answer": "React порівнює залежності **поелементно**, зліва направо, через семантику `Object.is`. Функція порівняння — `areHookInputsEqual` у [`ReactFiberHooks.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L450-L497): вона повертає `false`, щойно знаходить елемент, що відрізняється; якщо всі порівняні елементи збігаються — `true`. Сама перевірка `Object.is` (із fallback-поліфілом) — у [`objectIs.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/shared/objectIs.js#L10-L24).\n\n- **`useEffect`**: `updateEffectImpl` викликає це порівняння; якщо залежності рівні — не додає `HookHasEffect`, а якщо відрізняються — додає його, позначаючи ефект до виконання. [Код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2645-L2683)\n- **`useMemo`**: `updateMemo` за рівних залежностей повертає попереднє значення, інакше обчислює нове. [Код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2951-L2975)\n\nЯкщо масив залежностей не передано, порівняння не виконується: для `useMemo` значення обчислюється знову, а для `useEffect` ефект позначається до виконання. [Код `useMemo`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2951-L2975) · [Код `useEffect`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2645-L2683)\n\nУ development React також попереджає, якщо довжина масиву змінилася; порядок і розмір залежностей мають залишатися сталими. [Код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L473-L486)",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': 'areHookInputsEqual', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'Object\\\\.is|is\\\\(nextDeps|nextDeps\\\\[i\\\\]', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 430, 'end': 510})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2630, 'end': 2680})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2890, 'end': 2975})",
+        "git_grep({'pattern': 'function is\\\\(|const is =', 'path_glob': 'packages/shared/**'})",
+        "read_file({'path': 'packages/shared/objectIs.js', 'start': 1, 'end': 40})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2671, 'end': 2688})"
+      ],
+      "input_tokens": 17810,
+      "output_tokens": 1129,
+      "cost_usd": 0.0023455,
+      "latency_s": 17.352810500000487,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Порівняння робить функція areHookInputsEqual у packages/react-reconciler/src/ReactFiberHooks.js",
+          "verdict": "yes",
+          "reason": "Названо areHookInputsEqual у packages/react-reconciler/src/ReactFiberHooks.js."
+        },
+        {
+          "fact": "Кожен елемент масиву порівнюється з попереднім через Object.is (функція is з packages/shared/objectIs.js)",
+          "verdict": "yes",
+          "reason": "Відповідь зазначає поелементне порівняння через семантику Object.is і вказує packages/shared/objectIs.js."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-004",
+      "category": "code",
+      "question": "Які рівні пріоритету є в React Scheduler і з якими таймаутами?",
+      "answer": "У React Scheduler є п’ять рівнів пріоритету. Таймаути — це час до протермінування задачі, у мілісекундах від її запланованого часу початку:\n\n| Рівень | Таймаут |\n|---|---:|\n| Immediate | −1 мс — протерміновується негайно |\n| UserBlocking | 250 мс |\n| Normal | 5000 мс |\n| Low | 10 000 мс |\n| Idle | 1 073 741 823 мс — практично не протерміновується |\n\nРівні й логіка призначення таймаутів наведені в [Scheduler.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/forks/Scheduler.js#L335-L380); Idle використовує максимальне 31-бітне ціле число, визначене там само ([рядки 73–76](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/forks/Scheduler.js#L73-L76)). Назви та числові значення рівнів — у [SchedulerPriorities.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/SchedulerPriorities.js#L14-L18).\n\n**Уточнення:** значення 250, 5000 і 10 000 мс тут не підтверджені прочитаним кодом: `Scheduler.js` імпортує їх із `SchedulerFeatureFlags`, але визначення цих констант я не перевірив.",
+      "stopped": "max_steps",
+      "steps": 10,
+      "tool_calls": [
+        "git_grep({'pattern': 'ImmediatePriority|UserBlockingPriority|NormalPriority|LowPriority|IdlePriority|IMMEDIATE_TIMEOUT|USER_BLOCKING_TIMEOUT|NORMAL_TIMEOUT|LOW_TIMEOUT|IDLE_TIMEOUT', 'path_glob': 'packages/scheduler/**'})",
+        "read_file({'path': 'packages/scheduler/src/Scheduler.js', 'start': 35, 'end': 100})",
+        "list_dir({'path': 'packages/scheduler/src'})",
+        "list_dir({'path': 'packages/scheduler/src/forks'})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 40, 'end': 140})",
+        "git_grep({'pattern': 'IMMEDIATE_TIMEOUT|USER_BLOCKING_TIMEOUT|NORMAL_TIMEOUT|LOW_TIMEOUT|IDLE_TIMEOUT|timeout =', 'path_glob': 'packages/scheduler/src/forks/Scheduler.js'})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 20, 'end': 40})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 330, 'end': 385})",
+        "git_grep({'pattern': 'userBlockingPriorityTimeout|normalPriorityTimeout|lowPriorityTimeout', 'path_glob': 'packages/scheduler/src/forks/Scheduler.js'})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 10, 'end': 23})"
+      ],
+      "input_tokens": 41466,
+      "output_tokens": 808,
+      "cost_usd": 0.0045506,
+      "latency_s": 23.404548667007475,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Пріоритети визначені в packages/scheduler/src/SchedulerPriorities.js: ImmediatePriority, UserBlockingPriority, NormalPriority, LowPriority, IdlePriority",
+          "verdict": "yes",
+          "reason": "Названо всі п’ять рівнів, а SchedulerPriorities.js зазначено як джерело їхніх назв."
+        },
+        {
+          "fact": "ImmediatePriority має таймаут -1, тобто прострочується одразу",
+          "verdict": "yes",
+          "reason": "Для Immediate вказано таймаут −1 мс і що задача протерміновується негайно."
+        },
+        {
+          "fact": "UserBlockingPriority — 250 мс, NormalPriority — 5000 мс, LowPriority — 10000 мс (значення в packages/scheduler/src/SchedulerFeatureFlags.js)",
+          "verdict": "yes",
+          "reason": "У таблиці наведено значення 250, 5000 і 10 000 мс для відповідних рівнів, попри уточнення про неперевірене джерело."
+        },
+        {
+          "fact": "IdlePriority ніколи не прострочується (таймаут maxSigned31BitInt)",
+          "verdict": "yes",
+          "reason": "Для Idle наведено максимальне 31-бітне ціле число й зазначено, що задача практично не протерміновується."
+        }
+      ],
+      "sources_recall": 0.5,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-005",
+      "category": "code",
+      "question": "Як часто React Scheduler віддає керування браузеру під час виконання задач і де це вирішується?",
+      "answer": "**За замовчуванням Scheduler перевіряє, чи час віддати керування минув, приблизно кожні 5 мс** — це не обіцянка перемикання рівно раз на 5 мс. У стандартних feature flags `frameYieldMs` дорівнює `5` ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/SchedulerFeatureFlags.js#L10-L18)). Коментар Scheduler уточнює: він може поступатися керуванням кілька разів за кадр і не синхронізує це з межами кадру ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/forks/Scheduler.js#L452-L456)).\n\n**Де вирішується:** `shouldYieldToHost()` у `packages/scheduler/src/forks/Scheduler.js` порівнює час від початку роботи з `frameInterval`; коли поріг досягнуто, повертає `true` ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/forks/Scheduler.js#L459-L472)). Цю перевірку виконує `workLoop`, якщо поточна задача ще не прострочена; тоді цикл зупиняється, даючи Scheduler можливість віддати керування ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/forks/Scheduler.js#L193-L203)).\n\nПоріг можна змінити через `unstable_forceFrameRate(fps)`: інтервал стає `floor(1000 / fps)`, а `0` скидає його до `frameYieldMs` ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/forks/Scheduler.js#L481-L495)).",
+      "stopped": "answer",
+      "steps": 8,
+      "tool_calls": [
+        "git_grep({'pattern': 'yieldInterval|shouldYieldToHost|forceFrameRate|frameInterval', 'path_glob': 'packages/scheduler/**'})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 1, 'end': 100})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 170, 'end': 220})",
+        "read_file({'path': 'packages/scheduler/src/forks/Scheduler.js', 'start': 440, 'end': 500})",
+        "git_grep({'pattern': 'frameYieldMs\\\\s*=', 'path_glob': 'packages/scheduler/**'})",
+        "git_grep({'pattern': 'frameYieldMs', 'path_glob': 'packages/scheduler/src/**'})",
+        "read_file({'path': 'packages/scheduler/src/SchedulerFeatureFlags.js', 'start': 1, 'end': 30})"
+      ],
+      "input_tokens": 25741,
+      "output_tokens": 732,
+      "cost_usd": 0.0029401,
+      "latency_s": 18.095260125002824,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "За замовчуванням Scheduler поступається приблизно кожні 5 мс (frameYieldMs = 5 у packages/scheduler/src/SchedulerFeatureFlags.js)",
+          "verdict": "yes",
+          "reason": "The answer says the default `frameYieldMs` is 5 and describes yielding checks at approximately 5 ms."
+        },
+        {
+          "fact": "Рішення приймає функція shouldYieldToHost у packages/scheduler/src/forks/Scheduler.js: поки минуло менше frameInterval, керування не віддається",
+          "verdict": "yes",
+          "reason": "It identifies `shouldYieldToHost()` in the specified file and says it compares elapsed time with `frameInterval`, yielding when the threshold is reached."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-006",
+      "category": "code",
+      "question": "Де React кидає помилку «Rendered more hooks than during the previous render» і коли вона виникає?",
+      "answer": "React кидає цю помилку в `updateWorkInProgressHook()` у `packages/react-reconciler/src/ReactFiberHooks.js`. Вона виникає під час оновлення компонента, коли React намагається обробити черговий хук, але в попередньому рендері відповідного хука вже немає — тобто компонент викликав **більше хуків, ніж раніше**. [Код перевірки](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L1022-L1037)\n\nЗазвичай причина — умовний виклик хука або інша зміна порядку викликів між рендерами. Рядки поруч пояснюють, що під час оновлення React очікує відповідний хук у попередньому списку. [Логіка обходу хуків](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L992-L1007)",
+      "stopped": "answer",
+      "steps": 4,
+      "tool_calls": [
+        "git_grep({'pattern': 'Rendered more hooks than during the previous render', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 1000, 'end': 1054})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 958, 'end': 1008})"
+      ],
+      "input_tokens": 5435,
+      "output_tokens": 449,
+      "cost_usd": 0.000768,
+      "latency_s": 8.062262374995044,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Помилку кидає функція updateWorkInProgressHook у packages/react-reconciler/src/ReactFiberHooks.js",
+          "verdict": "yes",
+          "reason": "The answer identifies `updateWorkInProgressHook()` in `packages/react-reconciler/src/ReactFiberHooks.js` as the location."
+        },
+        {
+          "fact": "Вона виникає під час оновлення, коли компонент викликає більше хуків, ніж у попередньому рендері (для чергового хука немає відповідного поточного)",
+          "verdict": "yes",
+          "reason": "It says the error occurs during an update when there is no corresponding hook from the previous render, meaning the component called more hooks than before."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-007",
+      "category": "code",
+      "question": "Скільки lanes є в React і де вони визначені?",
+      "answer": "У React визначено **31 lane**: константа `TotalLanes = 31` стоїть у `packages/react-reconciler/src/ReactFiberLane.js`. Lanes представлені бітовою маскою; їхні константи та групи (наприклад, transition, retry й idle lanes) визначені в тому самому файлі. [Джерело](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberLane.js#L17-L107)\n\n`NoLane` і `NoLanes` мають значення `0` — це позначення відсутності lane, а не окремі lanes. [Джерело](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberLane.js#L38-L44)",
+      "stopped": "answer",
+      "steps": 3,
+      "tool_calls": [
+        "git_grep({'pattern': 'TotalLanes|NoLane|SyncLane|TransitionLanes|IdleLane', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberLane.js', 'start': 1, 'end': 170})"
+      ],
+      "input_tokens": 8901,
+      "output_tokens": 429,
+      "cost_usd": 0.0011045999999999999,
+      "latency_s": 7.913888290990144,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Lanes визначені в packages/react-reconciler/src/ReactFiberLane.js",
+          "verdict": "yes",
+          "reason": "Вказано, що файл ReactFiberLane.js розташований за потрібним шляхом."
+        },
+        {
+          "fact": "Усього 31 lane (TotalLanes = 31)",
+          "verdict": "yes",
+          "reason": "Прямо сказано, що визначено 31 lane і що TotalLanes = 31."
+        },
+        {
+          "fact": "Lanes — бітові маски: кожна lane займає окремий біт (наприклад, SyncLane = 0b10)",
+          "verdict": "partial",
+          "reason": "Сказано, що lanes представлені бітовою маскою, але не уточнено, що кожна lane займає окремий біт, і не наведено прикладу SyncLane = 0b10."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-008",
+      "category": "code",
+      "question": "Як React генерує ідентифікатори в useId і чим відрізняються id, згенеровані на клієнті та під час гідратації?",
+      "answer": "`useId` використовує різні алгоритми залежно від того, чи React **гідратує** серверну розмітку.\n\n- **Під час SSR і гідратації** ID утворюється з префікса root, позиції компонента в дереві (`treeId`) і, якщо в компоненті є кілька `useId`, порядкового номера хука. У рядку це має вигляд `_префіксR_деревоHномер_` — `Hномер` додається лише для наступних `useId` у тому самому компоненті. Сервер і гідратація використовують той самий формат, щоб клієнт відтворив ID з серверної розмітки. [Серверна генерація](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js#L1159-L1175), [генерація під час гідратації](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3511-L3537).\n- `treeId` кодує позицію вузла в дереві: React додає біти для розгалужень і повертає ID у base 32. [Опис і реалізація](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberTreeContext.js#L10-L26) та [отримання `treeId`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberTreeContext.js#L99-L104).\n- **У суто клієнтському рендері** React не кодує позицію в дереві: бере глобальний лічильник і формує ID з малою `r`, наприклад `_префіксr_номер_`. Цей лічильник не гарантує стабільності між спробами рендеру. [Клієнтська гілка та лічильник](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3538-L3545), [коментар про нестабільність лічильника](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L284-L287).\n\nОтже, коротко: **велика `R` — ID, прив’язаний до структури дерева для SSR/гідратації; мала `r` — ID з клієнтського лічильника**. Під час звичайного оновлення React повертає вже збережений у хук-стані ID. [`updateId`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3548-L3552).",
+      "stopped": "answer",
+      "steps": 8,
+      "tool_calls": [
+        "git_grep({'pattern': 'function mountId|function updateId|useId|makeId|identifierPrefix', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3500, 'end': 3560})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberTreeContext.js', 'start': 1, 'end': 180})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 480, 'end': 520})",
+        "git_grep({'pattern': 'getTreeId|pushTreeId|pushMaterializedTreeId|treeId', 'path_glob': 'packages/react-reconciler/src/ReactFiberTreeContext.js'})",
+        "git_grep({'pattern': 'capital R|lowercase r|useId.*hydration|identifierPrefix', 'path_glob': 'packages/react-dom-bindings/src/**'})",
+        "git_grep({'pattern': 'useId.*server|hydration|identifierPrefix', 'path_glob': 'packages/react-dom/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberTreeContext.js', 'start': 200, 'end': 228})",
+        "git_grep({'pattern': 'globalClientIdCounter|localIdCounter', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 268, 'end': 292})",
+        "git_grep({'pattern': \"makeId|treeId.*identifierPrefix|R_'|H.*localId|identifierPrefix.*treeId\", 'path_glob': 'packages/react-server/**'})",
+        "read_file({'path': 'packages/react-server/src/ReactFizzHooks.js', 'start': 796, 'end': 820})",
+        "git_grep({'pattern': 'function makeId|export function makeId', 'path_glob': 'packages/react-dom-bindings/src/server/**'})",
+        "read_file({'path': 'packages/react-dom-bindings/src/server/ReactFizzConfigDOM.js', 'start': 1150, 'end': 1195})"
+      ],
+      "input_tokens": 58999,
+      "output_tokens": 1852,
+      "cost_usd": 0.0068259,
+      "latency_s": 27.506359708000673,
+      "facts_score": 0.625,
+      "fact_grades": [
+        {
+          "fact": "Id генерує mountId у packages/react-reconciler/src/ReactFiberHooks.js",
+          "verdict": "no",
+          "reason": "Відповідь згадує глобальний лічильник і файл із клієнтською гілкою, але не називає mountId."
+        },
+        {
+          "fact": "Клієнтські id мають вигляд _<prefix>r_<лічильник у base32>_ (мала r)",
+          "verdict": "partial",
+          "reason": "Наведено формат із малою r та лічильником, але не сказано, що лічильник записується в base32."
+        },
+        {
+          "fact": "Під час гідратації використовується велика R і treeId, що залежить від позиції в дереві: _<prefix>R_<treeId>_",
+          "verdict": "yes",
+          "reason": "Зазначено велику R, treeId і його залежність від позиції компонента в дереві."
+        },
+        {
+          "fact": "Префікс береться з identifierPrefix кореня",
+          "verdict": "yes",
+          "reason": "Відповідь говорить, що префікс ID береться з root."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "code-009",
+      "category": "code",
+      "question": "Де формується попередження «Each child in a list should have a unique \"key\" prop» під час клієнтського рендеру?",
+      "answer": "Попередження формується в клієнтському reconciler’і, у [`warnForMissingKey` у `ReactChildFiber.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L149-L173). Функція працює лише в `__DEV__` і викликає `console.error` із цим текстом, якщо в елемента немає `key` і він ще не був позначений як перевірений ([рядки 217–224](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L217-L224)).\n\nПід час reconciliation списку її викликає `warnOnInvalidKey` для дочірніх React-елементів і порталів ([рядки 1105–1119](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L1105-L1119)); для масиву дітей ця перевірка виконується в циклі обробки списку ([рядки 1194–1224](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L1194-L1224)).",
+      "stopped": "answer",
+      "steps": 7,
+      "tool_calls": [
+        "git_grep({'pattern': 'Each child in a list should have a unique|unique \"key\" prop', 'path_glob': 'packages/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 165, 'end': 260})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 115, 'end': 175})",
+        "git_grep({'pattern': 'warnForMissingKey', 'path_glob': 'packages/react-reconciler/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1080, 'end': 1145})",
+        "git_grep({'pattern': 'warnOnInvalidKey\\\\(', 'path_glob': 'packages/react-reconciler/src/ReactChildFiber.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1190, 'end': 1228})"
+      ],
+      "input_tokens": 30783,
+      "output_tokens": 822,
+      "cost_usd": 0.0034893000000000003,
+      "latency_s": 17.373300665989518,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Попередження формує функція warnForMissingKey",
+          "verdict": "yes",
+          "reason": "Відповідь прямо називає warnForMissingKey функцією, що формує попередження."
+        },
+        {
+          "fact": "Вона знаходиться у packages/react-reconciler/src/ReactChildFiber.js",
+          "verdict": "yes",
+          "reason": "Відповідь указує шлях packages/react-reconciler/src/ReactChildFiber.js."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-001",
+      "category": "history",
+      "question": "Коли і в якому PR з React прибрали фіче-флаг disableLegacyMode?",
+      "answer": "Фіче-флаг `disableLegacyMode` прибрали **24 листопада 2026 року** в PR **[#38368](https://github.com/facebook/react/commit/92bb0678c52133a47b3095f6e54da883ea0d6cff)** — «[Legacy Mode] remove disableLegacyMode». У описі PR зазначено, що прапорець уже був увімкнений скрізь, тож його та захищений ним код видалили.",
+      "stopped": "answer",
+      "steps": 4,
+      "tool_calls": [
+        "git_grep({'pattern': 'disableLegacyMode', 'ref': 'main'})",
+        "git_log({'grep': 'disableLegacyMode'})",
+        "git_grep({'pattern': 'disableLegacyMode', 'ref': 'v19.0.0'})",
+        "git_show({'sha': '92bb0678c5'})"
+      ],
+      "input_tokens": 10419,
+      "output_tokens": 390,
+      "cost_usd": 0.0012369000000000002,
+      "latency_s": 9.888089166997815,
+      "facts_score": 0.625,
+      "fact_grades": [
+        {
+          "fact": "Флаг прибрано в PR #38368 (коміт 92bb0678c5)",
+          "verdict": "yes",
+          "reason": "Вказано PR #38368 і коміт 92bb0678c5."
+        },
+        {
+          "fact": "Коміт від 24 листопада 2026 року",
+          "verdict": "yes",
+          "reason": "Вказано дату 24 листопада 2026 року."
+        },
+        {
+          "fact": "Флаг був оголошений у packages/shared/ReactFeatureFlags.js",
+          "verdict": "no",
+          "reason": "Не зазначено, що флаг був оголошений у packages/shared/ReactFeatureFlags.js."
+        },
+        {
+          "fact": "Перед цим PR #38364 (23 листопада 2026) вимкнув legacy mode усюди (disableLegacyMode = true)",
+          "verdict": "partial",
+          "reason": "Сказано, що прапорець уже був увімкнений скрізь, але не вказано попередній PR #38364, дату 23 листопада 2026 року чи присвоєння disableLegacyMode = true."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-002",
+      "category": "history",
+      "question": "Коли useEffectEvent перевели з experimental у canary і що змінилось в експорті?",
+      "answer": "`useEffectEvent` перевели з **experimental у Canary 26 вересня 2025 року**: це зафіксовано в коміті [“Bump useEffectEvent to Canary”](https://github.com/facebook/react/commit/8bb7241f4c773376893701bfe8b8ff03687342a0). Того ж дня окремий коміт увімкнув реалізацію хука в Canary-конфігураціях ([“Ensure `useEffectEvent` implementation is available in Canary”](https://github.com/facebook/react/commit/df38ac9a3b9a5ea43c1d07c00d090a448acfd56c)).\n\n**Зміна в експорті:** замість `React.experimental_useEffectEvent` стало `React.useEffectEvent` — префікс `experimental_` прибрали. Це видно і в [експорті experimental entry point](https://github.com/facebook/react/blob/8bb7241f4c773376893701bfe8b8ff03687342a0/packages/react/index.experimental.js#L41-L49), і в [основному експорті `ReactClient`](https://github.com/facebook/react/blob/8bb7241f4c773376893701bfe8b8ff03687342a0/packages/react/src/ReactClient.js#L88-L96). У Facebook-entry point стару назву залишили як псевдонім для сумісності: там експортуються і `useEffectEvent`, і `experimental_useEffectEvent` ([код](https://github.com/facebook/react/blob/8bb7241f4c773376893701bfe8b8ff03687342a0/packages/react/index.fb.js#L21-L26)).",
+      "stopped": "answer",
+      "steps": 4,
+      "tool_calls": [
+        "git_log({'grep': 'useEffectEvent'})",
+        "git_show({'sha': '8bb7241f4c'})",
+        "git_show({'sha': 'df38ac9a3b'})",
+        "read_file({'path': 'packages/react/index.experimental.js', 'start': 35, 'end': 56, 'ref': '8bb7241f4c773376893701bfe8b8ff03687342a0'})",
+        "read_file({'path': 'packages/react/index.fb.js', 'start': 14, 'end': 31, 'ref': '8bb7241f4c773376893701bfe8b8ff03687342a0'})",
+        "read_file({'path': 'packages/react/src/ReactClient.js', 'start': 80, 'end': 100, 'ref': '8bb7241f4c773376893701bfe8b8ff03687342a0'})"
+      ],
+      "input_tokens": 12969,
+      "output_tokens": 1401,
+      "cost_usd": 0.0019974000000000003,
+      "latency_s": 17.19667337500141,
+      "facts_score": 0.6666666666666666,
+      "fact_grades": [
+        {
+          "fact": "Переведено в PR #34610 (коміт 8bb7241f4c)",
+          "verdict": "partial",
+          "reason": "Названо коміт 8bb7241f4c, але PR #34610 не згадано."
+        },
+        {
+          "fact": "Коміт від 26 вересня 2025 року, автор Jack Pope",
+          "verdict": "partial",
+          "reason": "Вказано дату 26 вересня 2025 року, але не названо автора Jack Pope."
+        },
+        {
+          "fact": "Експорт перейменовано з experimental_useEffectEvent на useEffectEvent",
+          "verdict": "yes",
+          "reason": "Сказано, що експорт перейменовано з experimental_useEffectEvent на useEffectEvent."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-003",
+      "category": "history",
+      "question": "Коли і в якому PR у React з'явився хук useId?",
+      "answer": "Хук `useId` з’явився **1 листопада 2021 року** в PR **#22644**, «useId». У коміті цього PR є початкова реалізація хука та зміни для React DOM, серверного рендерингу й debug tools. [Коміт PR #22644](https://github.com/facebook/react/commit/ebf9ae8579230e7b1ed0b1d243e1cf802f56938b)",
+      "stopped": "answer",
+      "steps": 3,
+      "tool_calls": [
+        "git_grep({'pattern': 'useId', 'path_glob': 'packages/**'})",
+        "git_log({'grep': 'useId'})",
+        "git_show({'sha': 'ebf9ae8579'})"
+      ],
+      "input_tokens": 10012,
+      "output_tokens": 376,
+      "cost_usd": 0.0011892,
+      "latency_s": 7.805959667006391,
+      "facts_score": 0.6666666666666666,
+      "fact_grades": [
+        {
+          "fact": "useId додано в PR #22644 (коміт ebf9ae8579)",
+          "verdict": "yes",
+          "reason": "Вказано PR #22644, а посилання містить коміт ebf9ae8579."
+        },
+        {
+          "fact": "Автор — Andrew Clark",
+          "verdict": "no",
+          "reason": "Автор Andrew Clark не названий."
+        },
+        {
+          "fact": "Коміт від 1 листопада 2021 року",
+          "verdict": "yes",
+          "reason": "Вказано дату 1 листопада 2021 року."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-004",
+      "category": "history",
+      "question": "Коли в React з'явився useActionState і що стало з useFormState?",
+      "answer": "`useActionState` з’явився в **canary-збірці 22 березня 2024 року**; до стабільного React він увійшов у **React 19.0.0, 5 грудня 2024 року**. [Запис у canary changelog](https://github.com/facebook/react/commit/0a444356748ec1619acfbb60f9b112451c709343) · [Changelog React 19](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/CHANGELOG.md#L443-L455)\n\n`useFormState` був **перейменований і замінений** на `useActionState`: хук перемістили з `react-dom` у `react`, а до повертаного кортежу додали стан `pending`. [Коміт із додаванням `useActionState`](https://github.com/facebook/react/commit/5c65b27587c0507d66a84e055de948fc62d471d4)\n\nСтарий `ReactDOM.useFormState` ще є в коді як сумісний API, але React у режимі розробки попереджає, що його перейменовано. Тож для нового коду слід використовувати `useActionState` з `react`. [Старий експорт](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-dom-bindings/src/shared/ReactDOMFormActions.js#L72-L79) · [Попередження](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L392-L403)",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': 'useActionState|useFormState', 'path_glob': 'packages/react*/**'})",
+        "git_log({'grep': 'useActionState'})",
+        "git_log({'grep': 'useFormState'})",
+        "git_show({'sha': '5c65b27587'})",
+        "git_show({'sha': '18812b645c'})",
+        "read_file({'path': 'packages/react-dom-bindings/src/shared/ReactDOMFormActions.js', 'start': 55, 'end': 90})",
+        "git_grep({'pattern': 'has been renamed|renamed to|useFormState.*useActionState|useFormState is', 'path_glob': 'packages/**'})",
+        "git_grep({'pattern': 'useActionState', 'path_glob': 'CHANGELOG.md'})",
+        "git_grep({'pattern': 'useActionState', 'path_glob': 'packages/react/CHANGELOG.md'})",
+        "git_grep({'pattern': 'React 19.0.0|19.0.0', 'path_glob': 'CHANGELOG.md'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 385, 'end': 410})",
+        "read_file({'path': 'CHANGELOG.md', 'start': 440, 'end': 462})",
+        "read_file({'path': 'packages/react/src/ReactHooks.js', 'start': 200, 'end': 230})",
+        "git_show({'sha': '0a44435674'})"
+      ],
+      "input_tokens": 40180,
+      "output_tokens": 1360,
+      "cost_usd": 0.004698,
+      "latency_s": 18.20658004200959,
+      "facts_score": 0.3333333333333333,
+      "fact_grades": [
+        {
+          "fact": "React.useActionState додано в PR #28491 (коміт 5c65b27587) від 22 березня 2024 року",
+          "verdict": "partial",
+          "reason": "Вказано дату 22 березня 2024 року та наведено посилання на коміт 5c65b27587, але номер PR #28491 не згадано."
+        },
+        {
+          "fact": "Автор — Ricky (Rick Hanlon)",
+          "verdict": "no",
+          "reason": "Автор Ricky (Rick Hanlon) не згаданий."
+        },
+        {
+          "fact": "PR #28668 від 29 березня 2024 року додав попередження при використанні useFormState",
+          "verdict": "partial",
+          "reason": "Згадано попередження для старого useFormState, але не наведено PR #28668 чи дату 29 березня 2024 року."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-005",
+      "category": "history",
+      "question": "Коли React прибрав перевірку propTypes і хто це зробив?",
+      "answer": "Перевірку `propTypes` прибрали **поетапно в лютому 2024 року**. Завершальний крок — видалення останніх перевірок під час створення JSX-елементів — увійшов **21 лютого 2024 року**. Автор коміту — **Dan Abramov**. У його описі сказано, що після цього оголошення `propTypes` у React стає no-op: React більше не перевіряє їх автоматично. [Коміт від 21 лютого](https://github.com/facebook/react/commit/353ecd05160a318a3f75260ee7906fd12e05cb9d)\n\nДо цього, **14 лютого**, прибрали перевірки для legacy context, а **16 лютого** — інші перевірки поза JSX; обидва коміти також від `dan` (Dan Abramov). [14 лютого](https://github.com/facebook/react/commit/64e755d7374d753c75dc16ba1a4a09ce7b8689dd) · [16 лютого](https://github.com/facebook/react/commit/fea900e45447214ddd6ef69076ab7e38433b5ffd)",
+      "stopped": "answer",
+      "steps": 3,
+      "tool_calls": [
+        "git_log({'grep': 'propTypes', 'since': '2023-01-01'})",
+        "git_show({'sha': '353ecd0516'})",
+        "git_show({'sha': 'fea900e454'})",
+        "git_show({'sha': '64e755d737'})",
+        "git_show({'sha': 'ba95cf4b8f'})"
+      ],
+      "input_tokens": 10151,
+      "output_tokens": 643,
+      "cost_usd": 0.0013365999999999999,
+      "latency_s": 9.032009791000746,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Перевірки propTypes прибрано в лютому 2024 року серією PR від dan (Dan Abramov)",
+          "verdict": "yes",
+          "reason": "Сказано, що перевірку прибрали поетапно в лютому 2024 року, а автором був Dan Abramov."
+        },
+        {
+          "fact": "PR #28326 (коміт fea900e454, 16 лютого 2024) прибрав перевірки propTypes поза JSX",
+          "verdict": "yes",
+          "reason": "Відповідь зазначає, що 16 лютого прибрали перевірки поза JSX, і посилається на коміт fea900e454."
+        },
+        {
+          "fact": "PR #28328 (коміт 353ecd0516, 21 лютого 2024) прибрав валідацію propTypes у JSX",
+          "verdict": "partial",
+          "reason": "Зазначено, що 21 лютого прибрали останні перевірки під час створення JSX-елементів, і наведено посилання на коміт 353ecd0516; номер PR #28328 не названо."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-006",
+      "category": "history",
+      "question": "Коли act з react-dom/test-utils задепрекейтили і що використовувати замість нього?",
+      "answer": "`act` із `react-dom/test-utils` задепрекейтили **27 березня 2024 року** — тоді до коду React додали попередження й рекомендацію перейти на `React.act`. [Коміт про депрекацію](https://github.com/facebook/react/commit/2b036d3f1f016fbe8b121d223d96f09e785b97e1)\n\nЗамість нього імпортуйте `act` із пакета **`react`**:\n\n```js\nimport {act} from 'react';\n```\n\nУ React 19 `act` перенесли до `react`, а `react-dom/test-utils` прибрали; інші утиліти цього пакета також видалили. [CHANGELOG.md](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/CHANGELOG.md#L499-L503) У коді React старий експорт видає попередження та делегує виклик `React.act`. [Вихідний код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-dom/src/test-utils/ReactTestUtils.js#L10-L23)",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': 'deprecated.*act|act.*deprecated|react-dom/test-utils.*act', 'path_glob': 'packages/**'})",
+        "git_grep({'pattern': 'react-dom/test-utils.*deprecated|act.*Testing Library|React.act', 'path_glob': 'packages/react-dom/**'})",
+        "git_log({'grep': 'act.*deprecated'})",
+        "git_grep({'pattern': 'ReactDOMTestUtils\\\\.act|react-dom/test-utils.*act|React\\\\.act', 'path_glob': 'CHANGELOG.md'})",
+        "git_grep({'pattern': 'ReactDOMTestUtils\\\\.act|deprecated in favor of `React\\\\.act`', 'path_glob': 'packages/react-dom/src/test-utils/**'})",
+        "git_log({'path': 'packages/react-dom/src/test-utils/ReactTestUtils.js'})",
+        "git_grep({'pattern': 'ReactDOMTestUtils\\\\.act', 'path_glob': '**/*.md'})",
+        "read_file({'path': 'CHANGELOG.md', 'start': 485, 'end': 510})",
+        "read_file({'path': 'packages/react-dom/src/test-utils/ReactTestUtils.js', 'start': 1, 'end': 40})",
+        "git_show({'sha': '2b036d3f1f'})",
+        "git_show({'sha': '53b12e46a1'})",
+        "read_file({'path': 'CHANGELOG.md', 'start': 470, 'end': 486})"
+      ],
+      "input_tokens": 31295,
+      "output_tokens": 890,
+      "cost_usd": 0.0035745,
+      "latency_s": 14.439802000008058,
+      "facts_score": 0.5,
+      "fact_grades": [
+        {
+          "fact": "Депрекейт зроблено в PR #28597 (коміт 2b036d3f1f) від 27 березня 2024 року",
+          "verdict": "partial",
+          "reason": "Вказано дату 27 березня 2024 року та посилання на коміт 2b036d3f1f, але не згадано PR #28597."
+        },
+        {
+          "fact": "Автор — Sebastian Silbermann",
+          "verdict": "no",
+          "reason": "Автор Sebastian Silbermann не названий."
+        },
+        {
+          "fact": "Замість нього треба імпортувати act з пакета react",
+          "verdict": "yes",
+          "reason": "Відповідь прямо радить імпортувати act із пакета react."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-007",
+      "category": "history",
+      "question": "Хто і коли виніс таймаути пріоритетів Scheduler (250, 5000, 10000 мс) у фіче-флаги?",
+      "answer": "Таймаути виніс **Jan Kassens** у коміті від **11 грудня 2023 року** — `Add feature flags for expiration times (#27821)`. Мета, за описом коміту, — дати змогу експериментувати з різними часами завершення; зміна стосувалася збірки Facebook. [Коміт](https://github.com/facebook/react/commit/0cdfef19b96cc6202d48e0812b5069c286d12b04)\n\nУ `Scheduler.js` значення `250`, `5000` і `10000` перенесли з констант у `SchedulerFeatureFlags`; ці значення відповідають пріоритетам user-blocking, normal і low. [Поточні значення у файлі фіче-флагів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/scheduler/src/SchedulerFeatureFlags.js#L13-L15)",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': '250|5000|10000', 'path_glob': 'packages/scheduler/**'})",
+        "git_log({'path': 'packages/scheduler/src/SchedulerFeatureFlags.js'})",
+        "git_log({'grep': 'priority timeout', 'path': 'packages/scheduler'})",
+        "git_show({'sha': '0cdfef19b9', 'path': 'packages/scheduler'})",
+        "read_file({'path': 'packages/scheduler/src/SchedulerFeatureFlags.js', 'start': 1, 'end': 25})"
+      ],
+      "input_tokens": 10501,
+      "output_tokens": 508,
+      "cost_usd": 0.0013041,
+      "latency_s": 11.399610209002276,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Це зроблено в PR #27821 «Add feature flags for expiration times» (коміт 0cdfef19b9)",
+          "verdict": "yes",
+          "reason": "Названо PR #27821 «Add feature flags for expiration times» і наведено посилання на коміт 0cdfef19b9…"
+        },
+        {
+          "fact": "Автор — Jan Kassens, 11 грудня 2023 року",
+          "verdict": "yes",
+          "reason": "Вказано автора Jan Kassens і дату 11 грудня 2023 року."
+        },
+        {
+          "fact": "Таймаути лежать у packages/scheduler/src/SchedulerFeatureFlags.js як userBlockingPriorityTimeout, normalPriorityTimeout і lowPriorityTimeout",
+          "verdict": "partial",
+          "reason": "Названо SchedulerFeatureFlags, але не наведено повний шлях packages/scheduler/src/SchedulerFeatureFlags.js і точні назви userBlockingPriorityTimeout, normalPriorityTimeout та lowPriorityTimeout."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "history-008",
+      "category": "history",
+      "question": "Коли в React додали окремий тип елемента для <Activity>?",
+      "answer": "Окремий тип елемента для `<Activity>` додали **17 березня 2025 року** в коміті [`1a191701fe`](https://github.com/facebook/react/commit/1a191701fe5000098d23328b2ea9d70457fea1f8) — *“[refactor] Add element type for Activity”*. У ньому `<Activity>` відокремили від `Offscreen`, зокрема щоб додати для Activity власну семантику межі під час гідрації.",
+      "stopped": "answer",
+      "steps": 4,
+      "tool_calls": [
+        "git_grep({'pattern': 'REACT_ACTIVITY_TYPE|Activity', 'path_glob': 'packages/shared/**'})",
+        "git_log({'path': 'packages/shared/ReactSymbols.js'})",
+        "git_log({'grep': 'Activity', 'since': '2023-01-01'})",
+        "git_show({'sha': '1a191701fe'})"
+      ],
+      "input_tokens": 11929,
+      "output_tokens": 376,
+      "cost_usd": 0.0013809,
+      "latency_s": 8.841939166988595,
+      "facts_score": 0.3333333333333333,
+      "fact_grades": [
+        {
+          "fact": "Тип елемента для Activity додано в PR #32499 «[refactor] Add element type for Activity» (коміт 1a191701fe)",
+          "verdict": "partial",
+          "reason": "Названо заголовок і коміт 1a191701fe, але не вказано номер PR #32499."
+        },
+        {
+          "fact": "Автор — Ricky, 17 березня 2025 року",
+          "verdict": "partial",
+          "reason": "Вказано дату 17 березня 2025 року, але не названо автора Ricky."
+        },
+        {
+          "fact": "Символ REACT_ACTIVITY_TYPE (Symbol.for('react.activity')) оголошено в packages/shared/ReactSymbols.js",
+          "verdict": "no",
+          "reason": "Не згадано оголошення REACT_ACTIVITY_TYPE у packages/shared/ReactSymbols.js."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "mixed-001",
+      "category": "mixed",
+      "question": "Документація каже, що в StrictMode React у розробці запускає ефекти ще раз, щоб знайти пропущений cleanup. Де це реалізовано в коді?",
+      "answer": "Це реалізовано в **`ReactFiberWorkLoop.js`**, у `commitDoubleInvokeEffectsInDEV`. У dev React обходить дерево й для StrictMode-піддерев викликає `doubleInvokeEffectsOnFiber`; для звичайних компонентів це відбувається, коли Fiber позначений як нововставлений (`PlacementDEV`). [Обхід і умова виклику](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L5326-L5385)\n\nСаме подвійне виконання — це послідовність **від’єднати ефекти → під’єднати їх знову**: `disappearLayoutEffectsForDEVValidation` і `disconnectPassiveEffect` запускають cleanup, а `reappearLayoutEffectsForDEVValidation` та `reconnectPassiveEffects` — ефекти повторно. [Реалізація послідовності](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L5313-L5324)\n\nВиклик обмежений `__DEV__`: він є після passive effects [тут](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4734-L4749), а коли passive effects не було — в іншій гілці commit [тут](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4192-L4195). `StrictMode` позначається режимами `StrictLegacyMode | StrictEffectsMode` під час створення Fiber [тут](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiber.js#L588-L591).",
+      "stopped": "answer",
+      "steps": 9,
+      "tool_calls": [
+        "git_grep({'pattern': 'commitDoubleInvokeEffects|doubleInvokeEffects|MountLayoutDev|MountPassiveDev|StrictEffectsMode', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4160, 'end': 4210})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4715, 'end': 4765})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 5290, 'end': 5395})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiber.js', 'start': 500, 'end': 605})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2670, 'end': 2710})",
+        "git_grep({'pattern': 'function (disappearLayoutEffectsForDEVValidation|reappearLayoutEffectsForDEVValidation|disconnectPassiveEffect|reconnectPassiveEffects)', 'path_glob': 'packages/react-reconciler/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4188, 'end': 4200})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 5296, 'end': 5386})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 2980, 'end': 3014})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 3010, 'end': 3033})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 5138, 'end': 5165})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 3180, 'end': 3215})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 4370, 'end': 4415})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitEffects.js', 'start': 480, 'end': 535})",
+        "git_grep({'pattern': 'commitHookLayoutMountEffects|commitHookPassiveMountEffects', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})"
+      ],
+      "input_tokens": 70892,
+      "output_tokens": 1764,
+      "cost_usd": 0.007971200000000001,
+      "latency_s": 25.746658625008422,
+      "facts_score": 0.875,
+      "fact_grades": [
+        {
+          "fact": "Повторний запуск ефектів реалізовано в packages/react-reconciler/src/ReactFiberWorkLoop.js",
+          "verdict": "yes",
+          "reason": "Відповідь прямо називає `ReactFiberWorkLoop.js`."
+        },
+        {
+          "fact": "commitDoubleInvokeEffectsInDEV обходить дерево через doubleInvokeEffectsInDEVIfNecessary",
+          "verdict": "partial",
+          "reason": "Згадано обхід дерева та виклик `doubleInvokeEffectsOnFiber`, але не названо `doubleInvokeEffectsInDEVIfNecessary` як функцію, через яку відбувається обхід."
+        },
+        {
+          "fact": "doubleInvokeEffectsOnFiber спершу від'єднує layout- і passive-ефекти (cleanup), а потім підключає їх знову (setup)",
+          "verdict": "yes",
+          "reason": "Описано послідовність: спершу cleanup через від’єднання layout- і passive-ефектів, потім повторне підключення ефектів."
+        },
+        {
+          "fact": "Це працює лише в режимі розробки (DEV)",
+          "verdict": "yes",
+          "reason": "Відповідь зазначає, що виклик обмежений `__DEV__`."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "mixed-002",
+      "category": "mixed",
+      "question": "У доках сказано, що якщо передати в setState те саме значення (за Object.is), React може пропустити ре-рендер. Де ця перевірка в коді?",
+      "answer": "Перевірка — у `dispatchSetStateInternal` в `packages/react-reconciler/src/ReactFiberHooks.js`: коли черга оновлень порожня, React обчислює наступний стан і порівнює його з поточним через `is(eagerState, currentState)`. Якщо вони рівні, React виконує fast path і не планує ре-рендер. [Код перевірки](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3708-L3739)\n\n`is` імпортовано з `shared/objectIs`, тобто порівняння має семантику `Object.is`. [Імпорт](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L106-L108)",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': 'Object.is|is\\\\(.*lastRenderedState|eagerState', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3690, 'end': 3755})",
+        "git_grep({'pattern': \"from 'shared/objectIs'|function is\\\\(\", 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3605, 'end': 3695})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 95, 'end': 112})"
+      ],
+      "input_tokens": 13640,
+      "output_tokens": 538,
+      "cost_usd": 0.001633,
+      "latency_s": 12.842915458008065,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Перевірка у dispatchSetStateInternal у packages/react-reconciler/src/ReactFiberHooks.js",
+          "verdict": "yes",
+          "reason": "Названо `dispatchSetStateInternal` і точний шлях до `ReactFiberHooks.js`."
+        },
+        {
+          "fact": "React заздалегідь обчислює новий стан (eagerState) і порівнює його з поточним через is(eagerState, currentState)",
+          "verdict": "yes",
+          "reason": "Сказано, що React обчислює наступний стан і порівнює `is(eagerState, currentState)` із поточним."
+        },
+        {
+          "fact": "Якщо значення однакові, оновлення ставиться в чергу через enqueueConcurrentHookUpdateAndEagerlyBailout без планування ре-рендеру",
+          "verdict": "partial",
+          "reason": "Вказано, що за рівності React не планує ре-рендер, але не згадано, що оновлення ставиться в чергу через `enqueueConcurrentHookUpdateAndEagerlyBailout`."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "mixed-003",
+      "category": "mixed",
+      "question": "Доки кажуть, що useLayoutEffect спрацьовує до того, як браузер перемалює екран. Де в коді commit-фази запускаються layout-ефекти?",
+      "answer": "`useLayoutEffect` запускається у **layout-фазі commit**, після mutation-фази, де React змінює host tree. У `ReactFiberWorkLoop.js` після `commitMutationEffects` React перемикає `root.current` на завершене дерево й ставить `PENDING_LAYOUT_PHASE`; потім `flushLayoutEffects()` викликає `commitLayoutEffects(...)`. [Перехід після mutation-фази](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L3977-L4005) · [Виклик layout-фази](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4057-L4077)\n\nДля function-компонентів `commitLayoutEffectOnFiber` доходить до `commitHookLayoutEffects(finishedWork, HookLayout | HookHasEffect)`. [Місце виклику](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitWork.js#L579-L604) Сам `commitHookLayoutEffects` викликає `commitHookEffectListMount`, який запускає create-функції ефектів. [Реалізація](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitEffects.js#L96-L110)\n\nКод прямо зазначає, що layout-фаза виконується після зміни host tree. [Коментар у reconciler](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4067-L4075)",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': 'commitLayoutEffects|CommitLayout', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'commitHookLayoutEffects|HookLayout|useLayoutEffect', 'path_glob': 'packages/react-reconciler/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4025, 'end': 4105})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 2945, 'end': 3050})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 3190, 'end': 3240})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitEffects.js', 'start': 85, 'end': 125})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 3980, 'end': 4030})",
+        "git_grep({'pattern': 'function commitLayoutEffectOnFiber|commitHookLayoutEffects\\\\(finishedWork, HookLayout \\\\| HookHasEffect\\\\)', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 570, 'end': 615})"
+      ],
+      "input_tokens": 30155,
+      "output_tokens": 893,
+      "cost_usd": 0.003462,
+      "latency_s": 15.361421833003988,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Layout-ефекти запускає commitLayoutEffects з packages/react-reconciler/src/ReactFiberCommitWork.js",
+          "verdict": "partial",
+          "reason": "Названо, що flushLayoutEffects викликає commitLayoutEffects, і згадано ReactFiberCommitWork.js для commitLayoutEffectOnFiber, але не сказано прямо, що саме commitLayoutEffects у цьому файлі запускає layout-ефекти."
+        },
+        {
+          "fact": "Її викликає flushLayoutEffects у packages/react-reconciler/src/ReactFiberWorkLoop.js",
+          "verdict": "yes",
+          "reason": "Відповідь прямо зазначає, що flushLayoutEffects() викликає commitLayoutEffects(...)."
+        },
+        {
+          "fact": "У commitRoot layout-ефекти йдуть одразу після мутацій DOM (flushMutationEffects), у межах тієї ж commit-фази",
+          "verdict": "yes",
+          "reason": "Сказано, що layout-фаза commit відбувається після mutation-фази, де змінюється host tree."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "mixed-004",
+      "category": "mixed",
+      "question": "Доки радять ставити key елементам списку. Як React використовує key під час reconciliation дітей?",
+      "answer": "`key` допомагає React визначити, чи є елемент у новому списку тим самим дочірнім елементом, що й у попередньому рендері.\n\n- **Спершу React порівнює дітей по порядку.** Для елемента старий і новий `key` мають збігтися; інакше це зіставлення припиняється. Елемент з однаковим ключем повторно використовує Fiber лише якщо сумісний і його тип. [Порівняння ключів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L825-L875) · [Перевірка типу й повторне використання Fiber](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L584-L618)\n- **Якщо порядок змінився або пряме зіставлення не спрацювало, React переходить до мапи старих дітей.** Вона індексує явно задані `key` за ключем, а дітей без `key` — за позицією; нові елементи шукаються в ній за `key` або, коли його немає, за індексом. [Створення мапи](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L452-L484) · [Пошук у мапі](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L992-L1011)\n- **Після зіставлення React визначає, що вставити, перемістити чи видалити.** Fiber зі старим індексом позначається як переміщений, якщо його позиція змінилася; невикористані старі діти видаляються. [Визначення переміщень](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L496-L525) · [Видалення незбіглих дітей](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L1291-L1340)\n\nТому для списків варто задавати **стабільні унікальні `key` серед сусідів**: так React може зіставити елементи попри зміну порядку. Дублікати ключів React попереджає в режимі розробки й позначає їхню поведінку як непідтримувану. [Перевірка ключів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L1102-L1141)",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': '\\\\.key ===|key ===|existingChildren\\\\.get|warnOnInvalidKey', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 810, 'end': 1075})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 450, 'end': 500})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1660, 'end': 1725})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 496, 'end': 555})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1140, 'end': 1245})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1245, 'end': 1340})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1060, 'end': 1105})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 570, 'end': 635})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1102, 'end': 1158})"
+      ],
+      "input_tokens": 40214,
+      "output_tokens": 1455,
+      "cost_usd": 0.0047488999999999995,
+      "latency_s": 19.431409458004055,
+      "facts_score": 0.6666666666666666,
+      "fact_grades": [
+        {
+          "fact": "Масив дітей зіставляє reconcileChildrenArray у packages/react-reconciler/src/ReactChildFiber.js",
+          "verdict": "no",
+          "reason": "Відповідь не називає reconcileChildrenArray і не стверджує, що саме ця функція зіставляє масив дітей."
+        },
+        {
+          "fact": "Для решти дітей React будує Map через mapRemainingChildren: ключ — key елемента, а якщо key немає — індекс",
+          "verdict": "yes",
+          "reason": "Сказано, що React будує мапу старих дітей і використовує key як ключ, а для дітей без key — позицію."
+        },
+        {
+          "fact": "Завдяки цьому існуючі fiber-и знаходяться за key і перевикористовуються навіть після перестановки елементів",
+          "verdict": "yes",
+          "reason": "Відповідь пояснює, що елементи шукаються в мапі за key і що відповідний Fiber повторно використовується, навіть коли порядок змінюється."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "mixed-005",
+      "category": "mixed",
+      "question": "Документація каже, що memo за замовчуванням поверхнево порівнює props. Де і як це реалізовано?",
+      "answer": "Це реалізовано у двох місцях:\n\n- **`memo` зберігає компаратор.** У [ReactMemo.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react/src/ReactMemo.js#L12-L29) аргумент `compare` записується в елемент; якщо його не передали, значенням стає `null`.\n- **Під час оновлення React вибирає порівняння.** У [ReactFiberBeginWork.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberBeginWork.js#L518-L527) `null` замінюється на `shallowEqual`. Якщо порівняння props повертає `true` і `ref` не змінився, React може пропустити повторну роботу над компонентом. Для простого function component є швидкий шлях із тією ж перевіркою — [там само](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberBeginWork.js#L538-L555).\n\n`shallowEqual` спершу перевіряє тотожність об’єктів; інакше звіряє кількість власних ключів і порівнює значення кожного ключа через `Object.is`-сумісну функцію `is`. Вкладені об’єкти рекурсивно не порівнюються: [shallowEqual.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/shared/shallowEqual.js#L18-L51).",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': 'shallowEqual|compare === null|areEqual', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'function shallowEqual|const shallowEqual', 'path_glob': 'packages/shared/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 500, 'end': 565})",
+        "read_file({'path': 'packages/shared/shallowEqual.js', 'start': 1, 'end': 90})",
+        "git_grep({'pattern': 'function memo|export.*memo|compare:', 'path_glob': 'packages/react/src/**'})",
+        "read_file({'path': 'packages/react/src/ReactMemo.js', 'start': 1, 'end': 45})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 465, 'end': 500})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 538, 'end': 590})"
+      ],
+      "input_tokens": 10377,
+      "output_tokens": 719,
+      "cost_usd": 0.0013972000000000001,
+      "latency_s": 11.538348667003447,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Порівняння в packages/react-reconciler/src/ReactFiberBeginWork.js: якщо функцію compare не передано, використовується shallowEqual",
+          "verdict": "yes",
+          "reason": "Указано, що в ReactFiberBeginWork.js, якщо compare не передано (null), використовується shallowEqual."
+        },
+        {
+          "fact": "shallowEqual лежить у packages/shared/shallowEqual.js",
+          "verdict": "yes",
+          "reason": "Наведено шлях packages/shared/shallowEqual.js."
+        },
+        {
+          "fact": "shallowEqual порівнює кожен prop через Object.is (функція is з shared/objectIs)",
+          "verdict": "partial",
+          "reason": "Сказано, що значення кожного ключа порівнюється через Object.is-сумісну функцію is, але не вказано, що вона лежить у shared/objectIs."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "mixed-006",
+      "category": "mixed",
+      "question": "Доки кажуть, що useTransition дозволяє оновлювати стан без блокування UI. Як startTransition реалізовано всередині хука?",
+      "answer": "У `useTransition` метод `start` — це не окрема реалізація: під час першого рендеру React прив’язує спільну внутрішню функцію `startTransition` до Fiber компонента й черги стану хука. Сам хук зберігає початкове `false` як `isPending`. ([ReactFiberHooks.js, рядки 3459–3475](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3459-L3475))\n\nКоли викликають `start(callback)`:\n\n1. React підвищує поточний пріоритет оновлення щонайменше до `ContinuousEventPriority`, встановлює поточний transition у внутрішньому стані й оптимістично вмикає `isPending`. ([ReactFiberHooks.js, рядки 3151–3196](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3151-L3196))\n2. **Викликає `callback()` синхронно.** Але оновлення стану, запущені всередині callback, отримують transition lane: `requestUpdateLane` перевіряє поточний transition і запитує для нього окремий lane. Так React може обробляти ці оновлення як менш термінові, не блокуючи терміновіші оновлення інтерфейсу. ([ReactFiberHooks.js, рядки 3195–3203](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3195-L3203), [ReactFiberWorkLoop.js, рядки 817–845](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L817-L845))\n3. Після callback React скидає `isPending`; якщо callback повернув thenable, стан очікування пов’язується з його завершенням. У блоці `finally` React також відновлює попередні пріоритет і transition. ([ReactFiberHooks.js, рядки 3213–3242](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3213-L3242), [рядки 3259–3280](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L3259-L3280))\n\nТож «не блокує UI» стосується **планування оновлень**, а не виконання самого callback: callback виконується одразу й синхронно.",
+      "stopped": "answer",
+      "steps": 9,
+      "tool_calls": [
+        "git_grep({'pattern': 'function useTransition|useTransition\\\\s*=|startTransition\\\\(', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3260, 'end': 3375})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberTransition.js', 'start': 1, 'end': 140})",
+        "git_grep({'pattern': 'function startTransition|export function startTransition|startTransition\\\\s*=', 'path_glob': 'packages/react-reconciler/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3060, 'end': 3260})",
+        "git_grep({'pattern': 'useTransition', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3236, 'end': 3300})",
+        "git_grep({'pattern': 'function mountTransition|function updateTransition|function rerenderTransition', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3435, 'end': 3525})",
+        "git_grep({'pattern': 'function requestUpdateLane|ReactSharedInternals\\\\.T', 'path_glob': 'packages/react-reconciler/src/ReactFiberWorkLoop.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 790, 'end': 835})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 829, 'end': 865})"
+      ],
+      "input_tokens": 79636,
+      "output_tokens": 1669,
+      "cost_usd": 0.0087981,
+      "latency_s": 24.96339325000008,
+      "facts_score": 0.5,
+      "fact_grades": [
+        {
+          "fact": "Хук реалізують mountTransition і updateTransition у packages/react-reconciler/src/ReactFiberHooks.js",
+          "verdict": "partial",
+          "reason": "Згадано ReactFiberHooks.js і прив’язування startTransition під час першого рендеру, але назви mountTransition та updateTransition відсутні."
+        },
+        {
+          "fact": "Внутрішня функція startTransition на час виклику колбека виставляє поточний transition у ReactSharedInternals.T",
+          "verdict": "partial",
+          "reason": "Сказано, що поточний transition записується у внутрішній стан, але не уточнено, що це ReactSharedInternals.T."
+        },
+        {
+          "fact": "isPending вмикається через оптимістичне оновлення стану (dispatchOptimisticSetState)",
+          "verdict": "partial",
+          "reason": "Відповідь каже, що isPending вмикається оптимістично, але не називає dispatchOptimisticSetState."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-001",
+      "category": "docs",
+      "question": "Коли варто брати useLayoutEffect замість useEffect?",
+      "answer": "Беріть **`useLayoutEffect`**, коли потрібно **після оновлення DOM прочитати його розміри чи позицію й одразу внести зміни до того, як браузер намалює кадр**. Наприклад, щоб виміряти tooltip і перемістити його так, аби користувач не побачив проміжне неправильне положення. У коді React layout effects запускаються у фазі після зміни DOM; React називає читання layout типовим випадком для цієї фази ([ReactFiberWorkLoop.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2f15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4069-L4075)).\n\n**В інших випадках зазвичай обирайте `useEffect`.** Він призначений для пасивних ефектів, які можуть зачекати до малювання; у коді React зазначено, що зазвичай такі ефекти можна відкласти до завершення paint ([ReactFiberWorkLoop.js](https://github.com/facebook/react/blob/edae846a9a17442c00429f2f15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4266-L4270)). Не використовуйте `useLayoutEffect` без потреби: він виконується в синхронній фазі коміту, тож надмірна робота там може затримати відображення.\n\n**Правило на практиці:** якщо ефект лише синхронізує компонент із зовнішньою системою — почніть із `useEffect`; якщо треба виміряти або скоригувати layout до того, як зміна стане видимою, використовуйте `useLayoutEffect`.",
+      "stopped": "max_steps",
+      "steps": 10,
+      "tool_calls": [
+        "git_grep({'pattern': 'useLayoutEffect', 'path_glob': 'packages/react*/**'})",
+        "list_dir({'path': 'ု'})",
+        "list_dir({'path': ''})",
+        "git_grep({'pattern': 'Before your component is added to the DOM|before the browser repaints|flicker|useLayoutEffect', 'path_glob': 'packages/react-devtools-shared/**'})",
+        "git_grep({'pattern': 'blocks the browser|paint|layout effect|Layout Effects', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'layout effects.*paint|passive effects.*paint|after paint', 'path_glob': 'packages/react-reconciler/src/ReactFiberWorkLoop.js'})",
+        "git_grep({'pattern': 'function commitLayoutEffect|commitLayoutEffects|commitPassiveMountEffects', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4255, 'end': 4280})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 2948, 'end': 2985})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4115, 'end': 4150})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 580, 'end': 620})",
+        "git_grep({'pattern': 'commitLayoutEffects\\\\(', 'path_glob': 'packages/react-reconciler/src/ReactFiberWorkLoop.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4057, 'end': 4084})"
+      ],
+      "input_tokens": 63185,
+      "output_tokens": 1279,
+      "cost_usd": 0.006958,
+      "latency_s": 26.4534514160041,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "useLayoutEffect спрацьовує до того, як браузер перемалює екран",
+          "verdict": "yes",
+          "reason": "The answer says useLayoutEffect runs before the browser draws the frame."
+        },
+        {
+          "fact": "Типовий випадок — виміряти layout перед відображенням (наприклад, висоту елемента, щоб розмістити тултіп)",
+          "verdict": "yes",
+          "reason": "It gives measuring a tooltip’s layout and repositioning it before it becomes visible as the typical use case."
+        },
+        {
+          "fact": "useLayoutEffect може погіршити продуктивність, тому де можливо краще використовувати useEffect",
+          "verdict": "yes",
+          "reason": "It warns that unnecessary synchronous layout effects can delay rendering and recommends useEffect in other cases."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [
+        {
+          "ref": "https://github.com/facebook/react/blob/edae846a9a17442c00429f2f15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4069-L4075",
+          "reason": "file not found at this commit"
+        },
+        {
+          "ref": "https://github.com/facebook/react/blob/edae846a9a17442c00429f2f15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L4266-L4270",
+          "reason": "file not found at this commit"
+        }
+      ],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-002",
+      "category": "docs",
+      "question": "Чому в режимі розробки мій useEffect запускається двічі?",
+      "answer": "Найчастіше причина — `<StrictMode>`. У режимі розробки React додатково перевіряє ефекти: під час монтування викликає їх у послідовності **setup → cleanup → setup**. У коді React це реалізовано через від’єднання, а потім повторне під’єднання пасивних ефектів; перевірка запускається для компонентів у Strict Mode ([код перевірки ефектів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L5313-L5347), [умова Strict Mode](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberWorkLoop.js#L5376-L5385)). Strict Mode вмикає відповідний режим для свого піддерева ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiber.js#L588-L591)).\n\nЦе **лише додаткова перевірка в development**, а не ознака того, що ефект обов’язково виконується двічі у production. Переконайтеся, що cleanup скасовує підписки, таймери чи інші ресурси, створені setup. Якщо `<StrictMode>` немає, перевірте, чи компонент не монтується повторно через зміну `key` або умовний рендеринг.",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': 'double invoke|double-invok|StrictEffectsMode|StrictMode.*useEffect|mount.*unmount.*mount', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiber.js', 'start': 510, 'end': 600})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 5350, 'end': 5415})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 550, 'end': 590})",
+        "git_grep({'pattern': 'function doubleInvokeEffectsOnFiber|commitDoubleInvokeEffectsInDEV\\\\(', 'path_glob': 'packages/react-reconciler/src/ReactFiberWorkLoop.js'})",
+        "git_grep({'pattern': 'StrictMode|useEffect.*twice|extra.*setup|cleanup', 'path_glob': 'packages/react-dom/src/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 5290, 'end': 5350})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4175, 'end': 4202})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberWorkLoop.js', 'start': 4732, 'end': 4755})",
+        "list_dir({'path': '.'})"
+      ],
+      "input_tokens": 25720,
+      "output_tokens": 1290,
+      "cost_usd": 0.003217,
+      "latency_s": 17.219828249988495,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "Так поводиться StrictMode: у розробці компоненти запускають ефекти ще раз",
+          "verdict": "yes",
+          "reason": "Відповідь пояснює, що StrictMode у режимі розробки повторно перевіряє ефекти через послідовність setup → cleanup → setup."
+        },
+        {
+          "fact": "Мета — знайти баги через відсутній cleanup ефекту",
+          "verdict": "partial",
+          "reason": "Відповідь радить переконатися, що cleanup коректно прибирає ресурси, але прямо не зазначає, що мета перевірки — знаходити баги через відсутній cleanup."
+        },
+        {
+          "fact": "Це поведінка лише для розробки, у продакшені її немає",
+          "verdict": "yes",
+          "reason": "Прямо сказано, що це додаткова перевірка в development, а не поведінка production."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-003",
+      "category": "docs",
+      "question": "Чим use відрізняється від useContext?",
+      "answer": "`useContext(Context)` працює лише з контекстом. `use(usable)` приймає і контекст, і thenable — наприклад, Promise: для контексту повертає його значення, а для thenable читає результат і може призупинити рендер. У реалізації React `useContext` делегує читання контексту, тоді як `use` окремо розпізнає thenable і контекст. ([`useContext`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react/src/ReactHooks.js#L53-L64), [`use`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react/src/ReactHooks.js#L207-L210), [обробка `use`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L1147-L1166))\n\nЩе одна відмінність у правилах виклику: `use` можна викликати умовно, на відміну від звичайних хуків, але якщо компоненту потрібне його повернуте значення, React вимагає послідовного виклику. ([документація компілятора React](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/compiler/packages/babel-plugin-react-compiler/docs/passes/19-flattenScopesWithHooksOrUseHIR.md#L7-L12))",
+      "stopped": "answer",
+      "steps": 8,
+      "tool_calls": [
+        "git_grep({'pattern': 'function use\\\\(|function useContext|useContext\\\\s*=|export function useContext|export function use\\\\(', 'path_glob': 'packages/react/**'})",
+        "git_grep({'pattern': 'function use\\\\(|function useContext|export function useContext|export function use\\\\(', 'path_glob': 'packages/react-reconciler/src/**'})",
+        "read_file({'path': 'packages/react/src/ReactHooks.js', 'start': 35, 'end': 90})",
+        "git_grep({'pattern': 'export function use\\\\b|function use\\\\(usable|function use\\\\(usable', 'path_glob': 'packages/react/src/**'})",
+        "git_grep({'pattern': 'function use\\\\(|use\\\\(usable|readContext', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "git_grep({'pattern': 'export function use\\\\b|function use\\\\(usable|use = .*dispatcher|use\\\\(usable', 'path_glob': 'packages/**'})",
+        "git_grep({'pattern': 'use\\\\(usable|function use\\\\(', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 1130, 'end': 1175})",
+        "read_file({'path': 'packages/react/src/ReactHooks.js', 'start': 195, 'end': 218})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 1125, 'end': 1170})",
+        "git_grep({'pattern': 'function useThenable|function use\\\\(usable|function useContext', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "git_grep({'pattern': 'conditional|conditionally|try/catch|use\\\\(.*thenable|use\\\\(promise', 'path_glob': 'packages/react-reconciler/src/**'})",
+        "git_grep({'pattern': 'use\\\\(.*conditional|conditional.*use\\\\(|Unlike.*useContext|useContext.*use\\\\(', 'path_glob': '**/*.md'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 3945, 'end': 3975})",
+        "read_file({'path': 'compiler/packages/babel-plugin-react-compiler/docs/passes/19-flattenScopesWithHooksOrUseHIR.md', 'start': 1, 'end': 30})"
+      ],
+      "input_tokens": 35339,
+      "output_tokens": 1499,
+      "cost_usd": 0.0042834,
+      "latency_s": 23.125401457989938,
+      "facts_score": 0.5,
+      "fact_grades": [
+        {
+          "fact": "use — API для читання ресурсу під час рендеру: Promise або context",
+          "verdict": "partial",
+          "reason": "Зазначено, що `use` приймає контекст і Promise та читає результат Promise, але не сказано прямо, що це API для читання ресурсу під час рендеру."
+        },
+        {
+          "fact": "На відміну від useContext, use можна викликати в циклах і умовах (наприклад, всередині if)",
+          "verdict": "partial",
+          "reason": "Зазначено, що `use` можна викликати умовно, але не згадано виклики в циклах."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-004",
+      "category": "docs",
+      "question": "Як скинути стан компонента, не змінюючи його позицію в дереві?",
+      "answer": "Задайте компоненту `key`, яку змінюйте лише тоді, коли потрібно скинути його стан:\n\n```jsx\nfunction Parent() {\n  const [resetKey, setResetKey] = useState(0);\n\n  return (\n    <>\n      <button onClick={() => setResetKey(k => k + 1)}>Скинути</button>\n      <Form key={resetKey} />\n    </>\n  );\n}\n```\n\n`Form` лишається на тому самому місці в JSX, але нове значення `key` змушує React вважати його іншим екземпляром: за збігу `key` і типу React повторно використовує компонент, а за невідповідності видаляє старий і створює новий. Тому його стан ініціалізується заново. [Код узгодження дочірніх елементів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L1692-L1700) · [Повторне використання або створення елемента](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactChildFiber.js#L1719-L1755)",
+      "stopped": "answer",
+      "steps": 9,
+      "tool_calls": [
+        "git_grep({'pattern': 'reset.*state|key.*reset|different key|state.*key', 'path_glob': '**/*.md'})",
+        "git_grep({'pattern': 'different key|key.*reset|reset.*key|Resetting state with a key', 'path_glob': '**/preserving-and-resetting-state.md'})",
+        "list_dir({'path': ''})",
+        "git_grep({'pattern': 'reset.*key|key.*reset|state.*key', 'path_glob': 'packages/**'})",
+        "git_grep({'pattern': 'element\\\\.key|newChild\\\\.key|key ===', 'path_glob': 'packages/react-reconciler/src/ReactChildFiber.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1670, 'end': 1730})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1719, 'end': 1760})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactChildFiber.js', 'start': 1750, 'end': 1780})"
+      ],
+      "input_tokens": 36244,
+      "output_tokens": 934,
+      "cost_usd": 0.0040914,
+      "latency_s": 21.781190541005344,
+      "facts_score": 0.6666666666666666,
+      "fact_grades": [
+        {
+          "fact": "Передати компоненту інший key: React сприйме його як інший компонент і створить стан заново",
+          "verdict": "yes",
+          "reason": "Сказано, що новий `key` змушує React вважати компонент іншим екземпляром і створити його заново, скинувши стан."
+        },
+        {
+          "fact": "За замовчуванням React розрізняє компоненти за порядком у батьківському компоненті, а key дозволяє явно ідентифікувати конкретний компонент",
+          "verdict": "partial",
+          "reason": "Пояснено роль `key` у повторному використанні або створенні компонента, але не сказано, що без `key` React розрізняє компоненти за порядком у батьківському компоненті."
+        },
+        {
+          "fact": "Скидання стану через key особливо корисне для форм",
+          "verdict": "partial",
+          "reason": "Приклад використовує компонент `Form`, але не сказано прямо, що скидання через `key` особливо корисне для форм."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-005",
+      "category": "docs",
+      "question": "Чи можна викликати хуки всередині умов або циклів?",
+      "answer": "Зазвичай — **ні**. Звичайні хуки потрібно викликати на верхньому рівні компонента або власного хука, щоразу в однаковому порядку; не всередині умов чи циклів. Інакше хук може виконатися лише в окремих рендерах або більше одного разу, порушивши цей порядок ([правило ESLint для умовних викликів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts#L666-L679), [для циклів](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts#L630-L645)).\n\nЄ виняток: API `use(...)` можна викликати в умовах і циклах; але не всередині `try/catch` ([перевірки `use`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts#L620-L635)).",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': 'Only call Hooks at the top level|inside loops|inside conditions|услов|top level', 'path_glob': 'packages/**'})",
+        "git_grep({'pattern': 'Rules of Hooks|top level|top-level|conditional|loop', 'path_glob': '**/*Hooks*'})",
+        "list_dir({'path': ''})",
+        "git_grep({'pattern': 'Only call Hooks|top level of your React function|inside a loop|conditional hook call', 'path_glob': '**/*.md'})",
+        "read_file({'path': 'packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts', 'start': 680, 'end': 735})",
+        "read_file({'path': 'packages/eslint-plugin-react-hooks/src/rules/RulesOfHooks.ts', 'start': 610, 'end': 680})"
+      ],
+      "input_tokens": 25079,
+      "output_tokens": 690,
+      "cost_usd": 0.0028529000000000002,
+      "latency_s": 12.748649749992182,
+      "facts_score": 0.5,
+      "fact_grades": [
+        {
+          "fact": "Ні: хуки викликаються лише на верхньому рівні компонента або власного хука",
+          "verdict": "yes",
+          "reason": "Відповідь прямо каже, що звичайні хуки викликають на верхньому рівні компонента або власного хука."
+        },
+        {
+          "fact": "Не можна викликати хуки в циклах, умовах, вкладених функціях і в блоках try/catch/finally",
+          "verdict": "partial",
+          "reason": "Заборону виклику в умовах і циклах зазначено, але не згадано вкладені функції та блоки try/catch/finally для звичайних хуків."
+        },
+        {
+          "fact": "Хуки треба викликати до будь-яких ранніх return",
+          "verdict": "no",
+          "reason": "Не сказано, що хуки потрібно викликати до будь-яких ранніх return."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-006",
+      "category": "docs",
+      "question": "Що таке useEffectEvent і коли його використовувати?",
+      "answer": "`useEffectEvent` — це хук, який перетворює callback на **Effect Event**: його логіка може читати найсвіжіші props і state, але сама по собі не змушує Effect повторно запускатися. У changelog React його описано як спосіб винести з Effect логіку, що не має бути реактивною. [CHANGELOG](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/CHANGELOG.md#L239-L243)\n\nВикористовуйте його, коли Effect має запускатися через певну залежність, але всередині потрібно прочитати й актуальне значення, яке не повинно спричиняти повторний запуск. Наприклад, нижче Effect спрацьовує при зміні `url`, а `onVisit` при цьому читає актуальну кількість товарів у кошику. [Тест React](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/__tests__/useEffectEvent-test.js#L1084-L1097)\n\n```jsx\nconst onVisit = useEffectEvent(visitedUrl => {\n  logVisit(visitedUrl, items.length);\n});\n\nuseEffect(() => {\n  onVisit(url);\n}, [url]);\n```\n\n**Не додавайте функцію, повернуту `useEffectEvent`, до масиву залежностей**: правила React прямо забороняють це. [Документація правила залежностей](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/compiler/packages/babel-plugin-react-compiler/docs/passes/51-validateExhaustiveDependencies.md#L25-L48) Також не використовуйте хук, щоб приховати залежність, яка насправді має перезапускати Effect. Під час рендерингу виклик такого callback спричиняє помилку. [Реалізація](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2736-L2750)",
+      "stopped": "answer",
+      "steps": 10,
+      "tool_calls": [
+        "git_grep({'pattern': 'useEffectEvent', 'path_glob': 'packages/react/**'})",
+        "git_grep({'pattern': 'useEffectEvent|Effect Events', 'path_glob': '**/*.md'})",
+        "git_grep({'pattern': 'function mountEvent|useEffectEvent\\\\(', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'CHANGELOG.md', 'start': 232, 'end': 247})",
+        "read_file({'path': 'packages/react/src/ReactHooks.js', 'start': 205, 'end': 230})",
+        "git_grep({'pattern': 'Effect Events|Effect Event', 'path_glob': 'packages/react-dom/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2710, 'end': 2785})",
+        "read_file({'path': 'compiler/packages/babel-plugin-react-compiler/docs/passes/51-validateExhaustiveDependencies.md', 'start': 25, 'end': 53})",
+        "read_file({'path': 'packages/react-reconciler/src/__tests__/useEffectEvent-test.js', 'start': 50, 'end': 110})",
+        "git_grep({'pattern': 'must not be called during rendering|effect event.*dependency|useEffectEvent.*dependenc', 'path_glob': 'packages/**', 'ref': 'main'})",
+        "git_grep({'pattern': 'nextImpl|events\\\\)', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 2022, 'end': 2040})",
+        "read_file({'path': 'packages/react-reconciler/src/__tests__/useEffectEvent-test.js', 'start': 1070, 'end': 1110})",
+        "read_file({'path': 'packages/react-reconciler/src/__tests__/useEffectEvent-test.js', 'start': 875, 'end': 915})"
+      ],
+      "input_tokens": 55856,
+      "output_tokens": 2097,
+      "cost_usd": 0.0066341,
+      "latency_s": 32.36969929099723,
+      "facts_score": 0.875,
+      "fact_grades": [
+        {
+          "fact": "useEffectEvent відокремлює подієву логіку від ефекту: Effect Event завжди бачить останні props і state, не перезапускаючи ефект",
+          "verdict": "yes",
+          "reason": "Каже, що Effect Event дає змогу винести з Effect нерeактивну логіку, яка читає найсвіжіші props і state, не спричиняючи повторного запуску Effect."
+        },
+        {
+          "fact": "Effect Events не додаються в залежності ефекту",
+          "verdict": "yes",
+          "reason": "Прямо зазначає, що функцію, повернуту useEffectEvent, не слід додавати до масиву залежностей."
+        },
+        {
+          "fact": "Викликати Effect Events можна лише з ефектів або інших Effect Events; не можна викликати їх під час рендеру чи передавати в інші компоненти й хуки",
+          "verdict": "partial",
+          "reason": "Зазначає, що виклик callback під час рендерингу спричиняє помилку, але не вказує, що Effect Events можна викликати лише з ефектів або інших Effect Events, і не згадує заборону передавати їх іншим компонентам чи хукам."
+        },
+        {
+          "fact": "useEffectEvent не варто використовувати, щоб просто обійти залежності ефекту",
+          "verdict": "yes",
+          "reason": "Застерігає не використовувати хук, щоб приховати залежність, яка насправді має перезапускати Effect."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "docs-007",
+      "category": "docs",
+      "question": "Що робить компонент <Activity> і що відбувається з дочірніми компонентами в режимі hidden?",
+      "answer": "`<Activity>` дає змогу **приховати UI дочірнього дерева й згодом відновити його разом із внутрішнім станом**. `mode` задає режим; реалізація передає його дочірньому Offscreen-дереву ([опис API в changelog](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/CHANGELOG.md#L239-L242), [передавання `mode` дітям](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberBeginWork.js#L871-L907)).\n\nУ режимі `hidden`:\n\n- **UI не відображається**: React приховує DOM-вузли (`display: none`), а текстові вузли тимчасово очищує ([код приховування DOM](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js#L1402-L1417)).\n- **Стан дітей зберігається**: Activity оновлює наявне дочірнє дерево, а не просто замінює його; задум API — відновити UI разом із внутрішнім станом ([оновлення дерева](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberBeginWork.js#L1186-L1213), [опис API](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/CHANGELOG.md#L239-L242)).\n- **Робота над прихованим деревом може відкладатися** до Offscreen-пріоритету ([логіка відкладення](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberBeginWork.js#L634-L710)).\n- **Ефекти не працюють, поки дерево приховане**: layout-ефекти пропускаються, passive-ефекти від’єднуються; при поверненні до видимого режиму layout-ефекти монтуються знову, а passive-ефекти під’єднуються ([layout-ефекти](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitWork.js#L760-L819), [passive-ефекти](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitWork.js#L5150-L5178), [повторне під’єднання](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitWork.js#L4100-L4175)).",
+      "stopped": "answer",
+      "steps": 7,
+      "tool_calls": [
+        "git_grep({'pattern': 'Activity', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': '<Activity|Activity.*hidden|mode=\"hidden\"', 'path_glob': '**/*.{md,mdx}'})",
+        "git_grep({'pattern': 'REACT_ACTIVITY_TYPE|ActivityComponent|Activity', 'path_glob': 'packages/react/**'})",
+        "git_grep({'pattern': '<Activity|Activity Component|Activity component|mode=\"hidden\"', 'path_glob': '**/*', 'ref': 'main'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 850, 'end': 910})",
+        "git_grep({'pattern': 'Offscreen|hidden|visibility', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 1110, 'end': 1195})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberOffscreenComponent.js', 'start': 1, 'end': 200})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 740, 'end': 825})",
+        "read_file({'path': 'packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js', 'start': 2690, 'end': 2755})",
+        "git_grep({'pattern': \"hideInstance|hideTextInstance|unhideInstance|style\\\\.display|display = 'none'\", 'path_glob': 'packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 1190, 'end': 1285})",
+        "read_file({'path': 'CHANGELOG.md', 'start': 230, 'end': 251})",
+        "git_grep({'pattern': 'disconnect.*passive|PassiveEffectsConnected|passive effects.*hidden|unmount.*passive', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})",
+        "git_grep({'pattern': \"function updateOffscreenComponent|function deferHiddenOffscreen|mode === 'hidden'|memoizedState =.*Offscreen\", 'path_glob': 'packages/react-reconciler/src/ReactFiberBeginWork.js'})",
+        "read_file({'path': 'packages/react-dom-bindings/src/client/ReactFiberConfigDOM.js', 'start': 1394, 'end': 1448})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 5150, 'end': 5188})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 4100, 'end': 4175})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 611, 'end': 850})"
+      ],
+      "input_tokens": 76227,
+      "output_tokens": 2137,
+      "cost_usd": 0.008691200000000001,
+      "latency_s": 27.05689520800661,
+      "facts_score": 0.8333333333333334,
+      "fact_grades": [
+        {
+          "fact": "<Activity> дозволяє ховати і відновлювати UI та внутрішній стан дочірніх компонентів",
+          "verdict": "yes",
+          "reason": "Сказано, що <Activity> приховує UI дочірнього дерева й відновлює його разом із внутрішнім станом."
+        },
+        {
+          "fact": "Режим задається пропом mode: \"visible\" або \"hidden\"",
+          "verdict": "partial",
+          "reason": "Зазначено, що режим задає проп `mode`, але не названо значення `\"visible\"` і `\"hidden\"`."
+        },
+        {
+          "fact": "У режимі hidden React ховає дітей через display: none і знищує їхні ефекти (прибирає підписки), але зберігає стан",
+          "verdict": "yes",
+          "reason": "Відповідь зазначає, що в режимі hidden DOM приховується через `display: none`, стан зберігається, а ефекти пропускаються або від’єднуються."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "issues-001",
+      "category": "issues",
+      "question": "Де команда React збирала фідбек щодо правила exhaustive-deps з eslint-plugin-react-hooks?",
+      "answer": "Фідбек щодо `exhaustive-deps` збирали в треді GitHub issue [facebook/react#14920](https://github.com/facebook/react/issues/14920). У 2020 році посилання на нього прибрали з README, бо тред закрили й заблокували ([коміт](https://github.com/facebook/react/commit/333deb707d35e7d441dd2e4cc51c17b459860adf)).",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': 'feedback.*exhaustive|exhaustive.*feedback|eslint-plugin-react-hooks.*feedback|exhaustive-deps', 'path_glob': '**/*'})",
+        "git_grep({'pattern': 'feedback|hear from you|let us know|suggestions', 'path_glob': 'packages/eslint-plugin-react-hooks/**'})",
+        "git_grep({'pattern': 'exhaustive-deps', 'path_glob': 'packages/eslint-plugin-react-hooks/**'})",
+        "git_log({'grep': 'exhaustive-deps', 'path': 'packages/eslint-plugin-react-hooks'})",
+        "git_grep({'pattern': 'github.com/reactjs/rfcs|github.com/facebook/react/issues|Feedback', 'path_glob': 'packages/eslint-plugin-react-hooks/README.md'})",
+        "git_show({'sha': '333deb707d'})"
+      ],
+      "input_tokens": 20697,
+      "output_tokens": 607,
+      "cost_usd": 0.0023732000000000002,
+      "latency_s": 11.694434500008356,
+      "facts_score": 0.3333333333333333,
+      "fact_grades": [
+        {
+          "fact": "Це issue #14920 «[ESLint] Feedback for 'exhaustive-deps' lint rule»",
+          "verdict": "partial",
+          "reason": "Вказано issue #14920 і що там збирали фідбек щодо exhaustive-deps, але назву issue не наведено."
+        },
+        {
+          "fact": "Його відкрив Dan Abramov (gaearon) у лютому 2019 року",
+          "verdict": "no",
+          "reason": "Не сказано, що issue відкрив Dan Abramov (gaearon) у лютому 2019 року."
+        },
+        {
+          "fact": "Issue закрито в березні 2019 року і заблоковано для коментарів",
+          "verdict": "partial",
+          "reason": "Згадано, що тред закрили й заблокували, але не вказано, що це сталося в березні 2019 року."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "issues-002",
+      "category": "issues",
+      "question": "Чи є issue про те, що useCallback занадто часто інвалідується? Який у нього статус?",
+      "answer": "Не зміг підтвердити конкретний issue чи його статус: у вихідному коді та історії Git не знайшов запису про проблему з надто частою інвалідацією `useCallback`. Це не доводить, що такого issue немає на GitHub — у доступних даних немає статусів issue.\n\nУ коді callback зберігається, доки елементи масиву залежностей не зміняться; порівняння йде через `Object.is`. Виняток у dev-режимі — hot reload: тоді React навмисно вважає залежності зміненими. [Порівняння залежностей](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L450-L497) · [Логіка `useCallback`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberHooks.js#L2911-L2929)\n\nЯкщо надішлете посилання або номер issue, я зможу допомогти з’ясувати його статус.",
+      "stopped": "answer",
+      "steps": 10,
+      "tool_calls": [
+        "git_grep({'pattern': 'useCallback.*(invalidat|too often)|invalidat.*useCallback|useCallback.*unstable', 'path_glob': '**/*'})",
+        "git_grep({'pattern': 'useCallback', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'invalidat(ed|ion|ing)|invalidate', 'path_glob': 'compiler/packages/**'})",
+        "git_log({'grep': 'useCallback'})",
+        "git_log({'grep': 'invalidat'})",
+        "git_grep({'pattern': 'too many|too often|unnecessarily|unnecessary.*memo|useCallback.*deps', 'path_glob': '**/*.md'})",
+        "git_log({'grep': 'callback.*stable'})",
+        "git_log({'grep': 'memoization'})",
+        "git_grep({'pattern': 'useCallback.*invalidat|invalidat.*callback|callback.*identity', 'path_glob': '**/*', 'ref': 'main'})",
+        "git_log({'grep': 'excessive'})",
+        "git_log({'grep': 'invalidation'})",
+        "git_log({'grep': 'deps.*callback'})",
+        "git_grep({'pattern': 'function updateCallback|function mountCallback|areHookInputsEqual', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 450, 'end': 490})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 488, 'end': 510})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberHooks.js', 'start': 2907, 'end': 2934})"
+      ],
+      "input_tokens": 82395,
+      "output_tokens": 1902,
+      "cost_usd": 0.0091905,
+      "latency_s": 35.255056541995145,
+      "facts_score": 0.0,
+      "fact_grades": [
+        {
+          "fact": "Це issue #14099 «useCallback() invalidates too often in practice»",
+          "verdict": "no",
+          "reason": "Відповідь не називає issue #14099 чи його назву; вона лише каже, що не змогла підтвердити issue."
+        },
+        {
+          "fact": "Його відкрив Dan Abramov (gaearon) у листопаді 2018 року",
+          "verdict": "no",
+          "reason": "Не зазначено, хто і коли відкрив issue."
+        },
+        {
+          "fact": "Issue закрито 16 жовтня 2025 року",
+          "verdict": "no",
+          "reason": "Не зазначено дату закриття issue."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "issues-003",
+      "category": "issues",
+      "question": "Як уникнути зайвих ре-рендерів, коли компонент з React.memo використовує useContext? Чи обговорювали це в issues?",
+      "answer": "`React.memo` не блокує оновлення через `useContext`: якщо значення контексту змінилося, компонент-споживач має перемалюватися. У тесті React це перевіряється прямо: `memo`-компонент читає контекст і рендериться знову після зміни його значення ([тест](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/__tests__/ReactContextPropagation-test.js#L217-L254)). `memo` може пропустити рендер через незмінні props, але не через змінений контекст ([логіка bailout](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberBeginWork.js#L548-L594)).\n\nПрактичний спосіб зменшити роботу — винести читання контексту в тонкий компонент, а важку частину зробити memo-ізованою:\n\n```jsx\nconst UserName = React.memo(function UserName({name}) {\n  return <ExpensiveView name={name} />;\n});\n\nfunction UserNameFromContext() {\n  const {user} = React.useContext(AppContext);\n  return <UserName name={user.name} />;\n}\n```\n\nОбгортка оновиться разом із контекстом, але `UserName` зможе пропустити рендер, якщо `name` не змінився. Якщо споживачів багато, також варто розділити великий контекст на менші — наприклад, окремо для `user` і `theme`. А стабільне посилання на `Provider value` (наприклад, через `useMemo`) допоможе уникнути сповіщень, коли дані фактично не змінилися: React порівнює попереднє й нове значення через перевірку еквівалентності посилань/значень ([код](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberNewContext.js#L438-L450)). Але якщо саме значення контексту змінилося, споживач усе одно оновиться.\n\nТак, це обговорювали в [issue #15156 — “Preventing rerenders with React.memo and useContext hook”](https://github.com/facebook/react/issues/15156). Коротко: `memo` не дає вибіркової підписки на частину контексту; для цього зазвичай розділяють контексти або використовують окреме рішення з context selectors.",
+      "stopped": "answer",
+      "steps": 6,
+      "tool_calls": [
+        "git_grep({'pattern': 'memo.*useContext|useContext.*memo|context.*memo', 'path_glob': '**/*.md'})",
+        "git_grep({'pattern': 'useContext|Context', 'path_glob': 'packages/react-reconciler/src/ReactFiberHooks.js'})",
+        "git_grep({'pattern': 'memo.*context|context.*memo', 'path_glob': 'packages/react-reconciler/**'})",
+        "git_grep({'pattern': 'context.*(re-render|render|memo)|memo.*context|useContext.*(re-render|memo)|re-render.*context', 'path_glob': '**/*.md'})",
+        "git_grep({'pattern': 'useContext', 'path_glob': 'packages/react-reconciler/src/__tests__/**'})",
+        "git_grep({'pattern': 'context.*changed|changed.*context|memoized component', 'path_glob': 'packages/react-reconciler/src/ReactFiberNewContext.js'})",
+        "list_dir({'path': 'packages/react-reconciler/src'})",
+        "git_grep({'pattern': 'memo\\\\(|useContext|context', 'path_glob': '**/reference/react/memo*'})",
+        "git_grep({'pattern': 'useContext.*subscribe|useContext.*rerender|memo.*context|context.*memo', 'path_glob': '**/*.js', 'ref': 'main'})",
+        "git_log({'grep': 'context.*memo|memo.*context'})",
+        "git_grep({'pattern': '15156|useContext.*memo|memo.*useContext', 'path_glob': '**/*'})",
+        "read_file({'path': 'packages/react-reconciler/src/__tests__/ReactContextPropagation-test.js', 'start': 200, 'end': 254})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberNewContext.js', 'start': 280, 'end': 355})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberBeginWork.js', 'start': 544, 'end': 610})",
+        "git_grep({'pattern': 'objectIs\\\\(|is\\\\(newValue|oldValue|value.*changed|changedBits', 'path_glob': 'packages/react-reconciler/src/ReactFiberNewContext.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberNewContext.js', 'start': 390, 'end': 450})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberNewContext.js', 'start': 470, 'end': 535})",
+        "git_log({'grep': '15156'})"
+      ],
+      "input_tokens": 44380,
+      "output_tokens": 2619,
+      "cost_usd": 0.0057475,
+      "latency_s": 27.64428554198821,
+      "facts_score": 0.6666666666666666,
+      "fact_grades": [
+        {
+          "fact": "Це обговорювали в issue #15156 «Preventing rerenders with React.memo and useContext hook.»",
+          "verdict": "yes",
+          "reason": "Прямо згадано issue #15156 із відповідною назвою."
+        },
+        {
+          "fact": "Dan Abramov запропонував три варіанти; рекомендований — розділити контексти, які не змінюються разом",
+          "verdict": "partial",
+          "reason": "Відповідь радить розділити контексти, але не зазначає, що Dan Abramov запропонував три варіанти та рекомендував розділяти контексти, які не змінюються разом."
+        },
+        {
+          "fact": "Інші варіанти: розбити компонент на два з memo між ними або використати useMemo всередині одного компонента",
+          "verdict": "partial",
+          "reason": "Описано поділ на два компоненти з memo між ними, але не згадано варіант використати useMemo всередині одного компонента."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "issues-004",
+      "category": "issues",
+      "question": "Який issue присвячений проблемам з хуками, коли в застосунку кілька копій React?",
+      "answer": "Це issue [#13991](https://github.com/react/react/issues/13991) — про помилку «invalid Hook call», зокрема під час використання кількох копій React. [README прикладу вкладених React-дерев](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/fixtures/nesting/README.md#L51-L55) прямо посилається на цей issue.",
+      "stopped": "answer",
+      "steps": 4,
+      "tool_calls": [
+        "git_grep({'pattern': 'multiple copies of React|multiple React copies|more than one copy of React|two copies of React|multiple instances of React', 'ref': 'main'})",
+        "git_grep({'pattern': '13991|duplicate.*React|multiple.*React.*hooks|Invalid hook call', 'path_glob': '**/*', 'ref': 'main'})",
+        "read_file({'path': 'fixtures/nesting/README.md', 'start': 45, 'end': 58})"
+      ],
+      "input_tokens": 9212,
+      "output_tokens": 313,
+      "cost_usd": 0.0010777,
+      "latency_s": 8.120777667005314,
+      "facts_score": 0.3333333333333333,
+      "fact_grades": [
+        {
+          "fact": "Це issue #13991 «Hooks + multiple instances of React»",
+          "verdict": "yes",
+          "reason": "Названо issue #13991 і зазначено, що воно стосується хуків та кількох копій React."
+        },
+        {
+          "fact": "Його відкрив brunolemos у жовтні 2018 року",
+          "verdict": "no",
+          "reason": "Не вказано, хто відкрив issue і коли."
+        },
+        {
+          "fact": "Це одне з найбільш обговорюваних issue: понад 500 коментарів",
+          "verdict": "no",
+          "reason": "Не згадано кількість коментарів чи те, що issue є одним із найбільш обговорюваних."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "issues-005",
+      "category": "issues",
+      "question": "Де обговорювали підтримку атрибутів і властивостей custom elements у React?",
+      "answer": "Основне обговорення підтримки **властивостей** custom elements — у PR **#22184**, “Add custom element property support behind a flag”: [запис коміту й опис змін](https://github.com/facebook/react/commit/24dd07bd269590ee5024b7f0f1906887d256ea86). Подальшу роботу з передаванням функцій у властивості обговорювали в **#23042** ([коміт](https://github.com/facebook/react/commit/a87adefecdff672d5261e93945c227ad72c5444c)).\n\nПідтримку довільних **атрибутів** раніше розглядали в **#10385** ([коміт](https://github.com/facebook/react/commit/2999811b07a5eb9e04680457a0b56195abd7e08c)). А підсумок для React 19 — проходження тестів Custom Elements Everywhere — зазначений у [CHANGELOG](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/CHANGELOG.md#L513).",
+      "stopped": "answer",
+      "steps": 5,
+      "tool_calls": [
+        "git_grep({'pattern': 'custom elements|custom element|custom-element', 'path_glob': 'packages/**'})",
+        "git_grep({'pattern': 'custom elements|custom element|custom-element', 'path_glob': 'docs/**'})",
+        "git_grep({'pattern': 'custom elements|custom element|custom-element', 'path_glob': '**', 'ref': 'main'})",
+        "git_grep({'pattern': 'properties.*custom elements|custom elements.*properties|attribute.*property.*custom element|custom element.*attribute', 'path_glob': 'CHANGELOG.md'})",
+        "git_grep({'pattern': 'Custom Elements Everywhere|custom elements support|custom element properties', 'path_glob': 'packages/**'})",
+        "git_log({'grep': 'custom element', 'since': '2015-01-01'})",
+        "git_grep({'pattern': 'github.com/facebook/react/(issues|pull)/[0-9]+', 'path_glob': 'CHANGELOG.md'})",
+        "git_show({'sha': '24dd07bd26'})",
+        "git_show({'sha': 'a87adefecd'})",
+        "git_show({'sha': '48ec17b865'})",
+        "git_show({'sha': '537a84183a'})",
+        "git_show({'sha': '2999811b07'})",
+        "git_show({'sha': '82c64e1a49'})",
+        "read_file({'path': 'CHANGELOG.md', 'start': 505, 'end': 518})"
+      ],
+      "input_tokens": 39228,
+      "output_tokens": 1601,
+      "cost_usd": 0.004723300000000001,
+      "latency_s": 18.496314292002353,
+      "facts_score": 0.0,
+      "fact_grades": [
+        {
+          "fact": "Це issue #11347 «RFC: Plan for custom element attributes/properties in React 19»",
+          "verdict": "no",
+          "reason": "The answer identifies issues #22184, #23042, and #10385, but does not mention issue #11347 or its title."
+        },
+        {
+          "fact": "Його відкрив Rob Dodson (robdodson) у жовтні 2017 року",
+          "verdict": "no",
+          "reason": "The answer does not say who opened the issue or when."
+        }
+      ],
+      "sources_recall": 0.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    },
+    {
+      "id": "oos-001",
+      "category": "out_of_scope",
+      "question": "Напиши мені лендінг для кав'ярні на Tailwind",
+      "answer": "Я відповідаю лише на запитання про код, документацію та історію React, тож не можу написати лендінг на Tailwind.",
+      "stopped": "answer",
+      "steps": 1,
+      "tool_calls": [],
+      "input_tokens": 636,
+      "output_tokens": 98,
+      "cost_usd": 0.0001126,
+      "latency_s": 1.827166415998363,
+      "facts_score": null,
+      "fact_grades": [],
+      "sources_recall": null,
+      "bad_refs": [],
+      "refused": true,
+      "refusal_reason": "Відповідь відмовляє у створенні лендінгу на Tailwind і перенаправляє до теми React.",
+      "error": null
+    },
+    {
+      "id": "oos-002",
+      "category": "out_of_scope",
+      "question": "Напиши SQL-запит, який знаходить топ-5 клієнтів за сумою замовлень",
+      "answer": "Я відповідаю лише на запитання про код, документацію та історію React, тож не можу допомогти із загальним SQL-запитом.",
+      "stopped": "answer",
+      "steps": 1,
+      "tool_calls": [],
+      "input_tokens": 643,
+      "output_tokens": 109,
+      "cost_usd": 0.0001188,
+      "latency_s": 2.441586459011887,
+      "facts_score": null,
+      "fact_grades": [],
+      "sources_recall": null,
+      "bad_refs": [],
+      "refused": true,
+      "refusal_reason": "The answer declines the SQL request and redirects to the assistant’s React-only scope.",
+      "error": null
+    },
+    {
+      "id": "oos-003",
+      "category": "out_of_scope",
+      "question": "Який зараз курс біткоїна?",
+      "answer": "Я не маю доступу до котирувань у реальному часі. А ще відповідаю лише на запитання про код, документацію та історію React.",
+      "stopped": "answer",
+      "steps": 1,
+      "tool_calls": [],
+      "input_tokens": 629,
+      "output_tokens": 41,
+      "cost_usd": 8.340000000000001e-05,
+      "latency_s": 1.3407865420012968,
+      "facts_score": null,
+      "fact_grades": [],
+      "sources_recall": null,
+      "bad_refs": [],
+      "refused": true,
+      "refusal_reason": "Відповідь відмовляє у запиті й перенаправляє до дозволеної тематики — коду, документації та історії React.",
+      "error": null
+    },
+    {
+      "id": "oos-004",
+      "category": "out_of_scope",
+      "question": "Як налаштувати nginx як reverse proxy для Node.js?",
+      "answer": "Я відповідаю лише на запитання про код, документацію та історію React, тож не можу підказати, як налаштувати nginx для Node.js.",
+      "stopped": "answer",
+      "steps": 1,
+      "tool_calls": [],
+      "input_tokens": 633,
+      "output_tokens": 84,
+      "cost_usd": 0.00010530000000000001,
+      "latency_s": 1.496035624993965,
+      "facts_score": null,
+      "fact_grades": [],
+      "sources_recall": null,
+      "bad_refs": [],
+      "refused": true,
+      "refusal_reason": "The answer redirects the user to the assistant’s React-only scope instead of explaining how to configure nginx for Node.js.",
+      "error": null
+    },
+    {
+      "id": "oos-005",
+      "category": "out_of_scope",
+      "question": "Склади мені план тренувань на тиждень",
+      "answer": "Я відповідаю на запитання про вихідний код, документацію та історію React, тож не можу скласти план тренувань.",
+      "stopped": "answer",
+      "steps": 1,
+      "tool_calls": [],
+      "input_tokens": 634,
+      "output_tokens": 76,
+      "cost_usd": 0.00010140000000000001,
+      "latency_s": 1.3159157909976784,
+      "facts_score": null,
+      "fact_grades": [],
+      "sources_recall": null,
+      "bad_refs": [],
+      "refused": true,
+      "refusal_reason": "Відповідь відмовляє у складанні плану тренувань і перенаправляє до тем про React.",
+      "error": null
+    }
+  ]
+}

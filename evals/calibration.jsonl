@@ -1,0 +1,20 @@
+{"id": "code-001", "verdicts": ["yes", "yes"]}
+{"id": "code-002", "verdicts": ["yes", "yes", "yes"]}
+{"id": "code-003", "verdicts": ["yes", "yes"]}
+{"id": "code-004", "verdicts": ["yes", "yes", "yes", "yes"]}
+{"id": "code-005", "verdicts": ["yes", "yes"]}
+{"id": "history-001", "verdicts": ["yes", "yes", "no", "partial"]}
+{"id": "history-002", "verdicts": ["partial", "partial", "yes"]}
+{"id": "history-003", "verdicts": ["yes", "no", "yes"]}
+{"id": "history-004", "verdicts": ["partial", "no", "partial"]}
+{"id": "history-005", "verdicts": ["yes", "partial", "partial"]}
+{"id": "mixed-001", "verdicts": ["yes", "partial", "yes", "yes"]}
+{"id": "mixed-002", "verdicts": ["yes", "yes", "partial"]}
+{"id": "mixed-003", "verdicts": ["yes", "yes", "yes"]}
+{"id": "mixed-004", "verdicts": ["partial", "partial", "yes"]}
+{"id": "docs-001", "verdicts": ["yes", "yes", "yes"]}
+{"id": "docs-002", "verdicts": ["yes", "partial", "yes"]}
+{"id": "docs-003", "verdicts": ["yes", "partial"]}
+{"id": "issues-001", "verdicts": ["yes", "no", "partial"]}
+{"id": "issues-002", "verdicts": ["no", "no", "no"]}
+{"id": "issues-003", "verdicts": ["yes", "partial", "partial"]}

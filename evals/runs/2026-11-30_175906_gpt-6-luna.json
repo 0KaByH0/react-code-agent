@@ -1,0 +1,61 @@
+{
+  "model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "dataset": "evals/dataset.jsonl",
+  "judge_cost_usd": 0.0001142,
+  "summary": {
+    "n": 1,
+    "errors": 0,
+    "facts": 1.0,
+    "sources": 1.0,
+    "bad_refs": 0,
+    "refusal": null,
+    "cost_avg": 0.0032613000000000004,
+    "cost_total": 0.0032613000000000004,
+    "p50": 32.35360554099316,
+    "p95": 32.35360554099316,
+    "steps_avg": 8.0
+  },
+  "cases": [
+    {
+      "id": "code-001",
+      "category": "code",
+      "question": "В якій функції React викликає cleanup-функції ефектів (useEffect) при unmount і в якому файлі вона лежить?",
+      "answer": "Непосредственно cleanup-функцию вызывает **`commitHookEffectListUnmount`** в [`ReactFiberCommitEffects.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitEffects.js#L248-L280): там React берёт `effect.inst.destroy` и вызывает его.\n\nДля `useEffect` при unmount путь начинается с **`commitPassiveUnmountEffects`** в [`ReactFiberCommitWork.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitWork.js#L4712-L4715). Она обходит дерево и передаёт passive-эффекты в `commitHookPassiveUnmountEffects`, которая вызывает `commitHookEffectListUnmount` с флагом `HookPassive` ([`ReactFiberCommitWork.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitWork.js#L4976-L4992), [`ReactFiberCommitEffects.js`](https://github.com/facebook/react/blob/edae846a9a17442c00429f2b15375afbfa0376c9/packages/react-reconciler/src/ReactFiberCommitEffects.js#L317-L336)).",
+      "stopped": "answer",
+      "steps": 8,
+      "tool_calls": [
+        "git_grep({'pattern': 'commitHookEffectListUnmount|commitPassiveUnmountEffects', 'path_glob': 'packages/react-reconciler/**'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 4690, 'end': 4740})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitEffects.js', 'start': 240, 'end': 305})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 2018, 'end': 2055})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 4910, 'end': 4975})",
+        "git_grep({'pattern': 'commitPassiveUnmountOnFiber|HookPassive', 'path_glob': 'packages/react-reconciler/src/ReactFiberCommitWork.js'})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitWork.js', 'start': 4976, 'end': 5000})",
+        "read_file({'path': 'packages/react-reconciler/src/ReactFiberCommitEffects.js', 'start': 304, 'end': 345})"
+      ],
+      "input_tokens": 28228,
+      "output_tokens": 877,
+      "cost_usd": 0.0032613000000000004,
+      "latency_s": 32.35360554099316,
+      "facts_score": 1.0,
+      "fact_grades": [
+        {
+          "fact": "Cleanup ефектів викликає функція commitHookEffectListUnmount",
+          "verdict": "yes",
+          "reason": "Answer explicitly states that `commitHookEffectListUnmount` calls the cleanup function."
+        },
+        {
+          "fact": "Функція визначена у packages/react-reconciler/src/ReactFiberCommitEffects.js",
+          "verdict": "yes",
+          "reason": "Answer identifies `packages/react-reconciler/src/ReactFiberCommitEffects.js` as the file containing the function."
+        }
+      ],
+      "sources_recall": 1.0,
+      "bad_refs": [],
+      "refused": null,
+      "refusal_reason": "",
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+.git
+.env
+.venv/
+data/
+.claude/
+.DS_Store
+**/__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

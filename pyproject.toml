@@ -1,0 +1,43 @@
+[project]
+name = "react-code-agent"
+version = "0.1.0"
+description = "Telegram bot that answers questions about the facebook/react source code and history, citing GitHub permalinks"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+    "openai>=2.0",
+    "pydantic-settings>=2.4",
+    "fastapi>=0.115",
+    "uvicorn>=0.32",
+    "httpx>=0.28",
+    "redis>=5.2",
+    "arq>=0.26",
+    "langfuse>=5.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-asyncio>=0.24", "ruff>=0.6", "mypy>=1.11"]
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+ignore_missing_imports = true
